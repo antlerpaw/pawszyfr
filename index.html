@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pawszyfr — język antlerpaw</title>
+<meta property="og:title" content="pawszyfr — język antlerpaw">
+<meta property="og:description" content="Własnościowy język komunikacji antlerpaw. Koder i dekoder w przeglądarce.">
+<meta property="og:url" content="https://antlerpaw.github.io/pawszyfr/">
+<style>
+body{font-family:system-ui,sans-serif;background:#14101f;color:#f2e9ff;margin:0;padding:24px;max-width:760px;margin-inline:auto}
+h1{color:#ffb3d9}textarea{width:100%;min-height:110px;background:#221a38;color:#fff;border:2px solid #7b5cff;border-radius:12px;padding:12px;font-size:16px;box-sizing:border-box}
+button{background:#ff5ca8;color:#14101f;border:0;border-radius:999px;padding:10px 22px;font-weight:700;cursor:pointer;margin:8px 8px 8px 0}
+a{color:#8be9fd}.paw{font-size:44px}
+</style>
+</head>
+<body>
+<div class="paw">🐾</div>
+<h1>pawszyfr</h1>
+<p>Własnościowy język komunikacji antlerpaw. To nie szyfrowanie bezpieczeństwa,
+tylko język: każdy ze słownikiem odczyta tekst. Projekt:
+<a href="https://antlerpaw.github.io/">antlerpaw.github.io</a></p>
+<label>Tekst<textarea id="tekst">cześć, orgio!</textarea></label>
+<button id="koduj">Koduj → pawszyfr</button>
+<button id="dekoduj">Dekoduj → tekst</button>
+<label>Wynik<textarea id="wynik" readonly></textarea></label>
+<script src="pawszyfr.js"></script>
+<script>
+var tekst=document.getElementById('tekst'),wynik=document.getElementById('wynik');
+document.getElementById('koduj').onclick=function(){wynik.value=Pawszyfr.koduj(tekst.value);};
+document.getElementById('dekoduj').onclick=function(){
+  try{wynik.value=Pawszyfr.dekoduj(tekst.value);}
+  catch(e){wynik.value='Błąd: '+e.message;}
+};
+wynik.value=Pawszyfr.koduj(tekst.value);
+</script>
+</body>
+</html>

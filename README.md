@@ -1,0 +1,110 @@
+# pawszyfr 🐾
+
+Własnościowy język komunikacji antlerpaw (Łapoczyfr lite) — ustawa DAO
+wykonana w Dniu Wykonania Ustaw. Strona główna projektu:
+https://antlerpaw.github.io/
+
+**To nie jest szyfrowanie bezpieczeństwa.** Pawszyfr to język i zabawa
+kodująca: każdy, kto ma słownik poniżej, odczyta tekst. Nie ukrywaj nim
+haseł ani prywatnych danych. Dokumentacja, katalogi, commity i governance
+antlerpaw zostają publiczne i czytelne — pawszyfr jest do lore, kart trybu
+dnia i wewnętrznych notatek DAO.
+
+## Zasady języka
+
+- Każdy znak ma swoją sylabę łapy ze słownika (np. `a` = `pa`).
+- Sylaby jednego słowa łączymy myślnikami: `ke-pa-gi-ko-gu-go-bo-ki`.
+- Spację zapisujemy jako `/`, nową linię jako `//`.
+- Wielką literę poprzedza `mrr` (mruczenie przed wielką literą).
+- Znak spoza słownika (np. emoji) zapisujemy jako `hau` + punkt kodowy
+  Unicode w hex + `miau`.
+- Kodowanie jest deterministyczne i bezstratne: tekst → pawszyfr → tekst
+  odtwarza oryginał co do znaku, z polskimi znakami i interpunkcją.
+
+Przykład: `pawszyfr działa` → `ke-pa-gi-ko-gu-go-bo-ki / ba-gu-te-pa-da-pa`
+
+## Użycie
+
+W przeglądarce: koder na stronie Pages tego repo (`index.html`).
+
+W Node:
+
+```js
+const paw = require('./pawszyfr.js');
+paw.koduj('cześć, orgio!');        // tekst -> pawszyfr
+paw.dekoduj('po-gu-be-ku-pu-lo');   // pawszyfr -> tekst
+```
+
+Testy: `node --test`
+
+## Słownik
+
+| znak | sylaba |
+|------|--------|
+| `0` | mi |
+| `1` | mo |
+| `2` | mu |
+| `3` | na |
+| `4` | ne |
+| `5` | ni |
+| `6` | no |
+| `7` | nu |
+| `8` | la |
+| `9` | le |
+| `a` | pa |
+| `ą` | pe |
+| `b` | pi |
+| `c` | po |
+| `ć` | pu |
+| `d` | ba |
+| `e` | be |
+| `ę` | bi |
+| `f` | bo |
+| `g` | bu |
+| `h` | ta |
+| `i` | te |
+| `j` | ti |
+| `k` | to |
+| `l` | tu |
+| `ł` | da |
+| `m` | de |
+| `n` | di |
+| `ń` | do |
+| `o` | du |
+| `ó` | ka |
+| `p` | ke |
+| `r` | ki |
+| `s` | ko |
+| `ś` | ku |
+| `t` | ga |
+| `u` | ge |
+| `w` | gi |
+| `y` | go |
+| `z` | gu |
+| `ź` | ma |
+| `ż` | me |
+| `.` | li |
+| `,` | lo |
+| `!` | lu |
+| `?` | ra |
+| `:` | re |
+| `;` | ri |
+| `-` | ro |
+| `(` | ru |
+| `)` | sa |
+| `"` | se |
+| `'` | si |
+| `/` | so |
+| `@` | su |
+| `#` | za |
+| `%` | ze |
+| `+` | zi |
+| `*` | zo |
+| `=` | zu |
+| `<` | fa |
+| `>` | fe |
+| `_` | fi |
+Znaki specjalne: `mrr` = następna sylaba to wielka litera,
+`hau` … `miau` = punkt kodowy Unicode w hex, `/` = spacja, `//` = nowa linia.
+
+Kontakt: pedalator@muse.ai
