@@ -426,7 +426,7 @@
     LK: 'link', NW: 'nowy', OL: 'stary', MD: 'tryb', EN: 'silnik', UI: 'ui',
     S3: 'snake-3d', PJ: 'puppygirl', BW: 'bedwars', SB: 'skyblock',
     PC: 'pawcraft', PL: 'pawlang', PN: 'pawnu', PO: 'pawos', SH: 'shell',
-    PV: 'pawverse',
+    PV: 'pawverse', BR: 'Battle Royale',
     AM: 'aura', PR: 'rhythm', TO: 'templeos', BG: 'bug', MB: 'mobile',
     TK: 'tokeny', KP: 'kara przedstawiania się', KE: 'kara erotyki'
   };
@@ -1120,6 +1120,12 @@
   }
   // Dopasuj fraze tematu na poczatku s (norm zachowuje dlugosc znakow).
   function tematNaPoczatku(s) {
+    // Sam kod tematu tez jest tematem: cwel TAK BR -> c!BR (#1082,
+    // BR = Battle Royale, kod jak PV/PL i wraca jako BR).
+    var mKod = /^([A-Z][A-Z0-9]{0,2})(?=[\s\/]|$)/.exec(s);
+    if (mKod && TEMATY_SZYFRU[mKod[1]]) {
+      return { kod: mKod[1], dlugosc: mKod[1].length };
+    }
     var n = normPL(s);
     for (var i = 0; i < FRAZY_TEMATOW.length; i++) {
       var fraza = FRAZY_TEMATOW[i];
@@ -1244,8 +1250,9 @@
         // jeden token, bez rozbijania na czesci (#1042-#1050)
         tokeny.push(m[0]); s = s.slice(m[0].length); continue;
       }
-      if ((m = /^\d{1,2}:\d{2}(?::\d{2})?\b/.exec(s))) {
-        // Godzina HH:MM to jeden token: DL 22:42 CET (#1066), nie 22 :42.
+      if ((m = /^\d+:\d+(?::\d+)?\b/.exec(s))) {
+        // Godzina HH:MM i proporcja n:n to jeden token: DL 22:42 CET
+        // (#1066), Battle Royale 1:1 (#1082), nie 22 :42 ani 1: 1.
         tokeny.push(m[0]); s = s.slice(m[0].length); continue;
       }
       if ((m = /^\d+/.exec(s))) {
@@ -1538,6 +1545,9 @@
     var kto = ktoNaPoczatku(s);
     if (kto) {
       var poKto = s.slice(kto.dlugosc).replace(/^\s+/, '');
+      // who pyta o <temat> to akt ? (glosa cwela #1082:
+      // cwel pyta o Battle Royale ... -> c?BR ...).
+      poKto = poKto.replace(/^pyta o\s+/i, 'propozycja: ');
       if (/^(TAK|NIE)\?$/.test(poKto)) return kto.kod + ' ' + poKto;
       if (poKto[0] === ':') {
         // who + dwukropek to akt statusu: cwel: #863 -> c: #863 (#1066),
@@ -1675,6 +1685,6 @@
     tematySZv3: { przedstawianie: 'KP', erotyka: 'KE' },
     slownikSZv3: { kto: KTO_SZYFRU, akty: AKTY_SZYFRU, tematy: TEMATY_SZYFRU },
     dekodujSemantycznie: dekodujSemantycznie,
-    wersja: '1.13.0'
+    wersja: '1.14.0'
   };
 });

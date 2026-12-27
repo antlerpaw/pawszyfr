@@ -459,3 +459,19 @@ test('SZv3 #1077: słowo aktu w argumentach zostaje dosłownie', () => {
     /status ok szybko -x/);
   assert.strictEqual(paw.dekoduj('c!SZ'), 'cwel TAK: szyfr');
 });
+
+test('SZv3 #1082: BR to Battle Royale, proporcja 1:1 jeden token', () => {
+  // Semantyka cwela: BR kod tematu jak PV/PL, wraca jako BR,
+  // argumenty dosłownie, !BR to potwierdzenie TAK.
+  const linia = 'c?BR Fortnite 1:1 harvest/build/lobby/shop/pass;c!BR';
+  const pl = 'cwel propozycja: Battle Royale Fortnite 1:1 ' +
+    'harvest/build/lobby/shop/pass; cwel TAK: Battle Royale';
+  assert.strictEqual(paw.dekoduj(linia), pl);
+  assert.strictEqual(paw.kodujSemantycznie(pl), linia);
+  assert.strictEqual(paw.kodujSZv3(pl), linia);
+  // Glosa cwela wprost też koduje się do tej samej linii.
+  assert.strictEqual(paw.kodujSemantycznie(
+    'cwel pyta o Battle Royale Fortnite 1:1 ' +
+    'harvest/build/lobby/shop/pass; cwel TAK BR'), linia);
+  assert.strictEqual(paw.dekoduj('c!BR'), 'cwel TAK: Battle Royale');
+});

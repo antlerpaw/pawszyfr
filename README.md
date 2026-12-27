@@ -231,6 +231,15 @@ W argumentach kompresują się tylko `przestudiuj` → `U` i `zrobione` →
 kropka; predykat aktu z dwukropkiem i `who+akt` bez zmian. Linia #1077
 (354 znaki) wraca krótsza (339) z zachowanym „blocker”.
 
+Od 1.14.0 próbka #1082 z #gadka (semantyka cwela): `BR` to Battle
+Royale, kod tematu jak `PV`/`PL`, i wraca jako `BR`; argumenty zostają
+dosłownie, proporcja `1:1` to jeden token, `who pyta o <temat>` koduje
+się aktem `?`, a klauzula `!BR` to potwierdzenie TAK. Linia #1082
+`c?BR Fortnite 1:1 harvest/build/lobby/shop/pass;c!BR` dekoduje się na
+„cwel propozycja: Battle Royale Fortnite 1:1
+harvest/build/lobby/shop/pass; cwel TAK: Battle Royale” i koduje
+z powrotem 1:1.
+
 W kodzie: `paw.kategorieKar`, `paw.slownikKar` (słowo → token),
 `paw.tokenyKar` (token → słowo), `paw.tematySZv3`, `paw.kodujSZv3`,
 `paw.slownikSZv3` (kto/akty/tematy), `paw.dekodujSemantycznie`,

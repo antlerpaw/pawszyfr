@@ -197,6 +197,16 @@ arguments only `przestudiuj` -> `U` and `zrobione` -> dot compress;
 act predicates with a colon and `who+act` are unchanged. Line #1077
 (354 chars) comes back shorter (339) with "blocker" preserved.
 
+Since 1.14.0 the #1082 sample from #gadka (cwel semantics): `BR` is
+Battle Royale, a topic code like `PV`/`PL`, and encodes back as `BR`;
+arguments stay literal, the ratio `1:1` is one token, `who pyta o
+<temat>` (asks about a topic) encodes with the `?` act, and the `!BR`
+clause is the TAK confirmation. Line #1082
+`c?BR Fortnite 1:1 harvest/build/lobby/shop/pass;c!BR` decodes to
+"cwel propozycja: Battle Royale Fortnite 1:1
+harvest/build/lobby/shop/pass; cwel TAK: Battle Royale" and encodes
+back 1:1.
+
 Since 1.4.0 cwel semantics: `paw i/a/s/c/l/d/b/o/w/v/p` commands
 (init/add/status/commit/log/diff/branch/checkout/show/verify/push),
 `out .=clean +x -x` output (clean/added/removed), clause `-x` means
