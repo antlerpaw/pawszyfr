@@ -499,3 +499,42 @@ test('SZv3 siatka #1078-#1084: nieznany temat, PJ/MD odwrotnie', () => {
     'cwel propozycja: Battle Royale harvest/build/lobby/shop/pass'),
     /harvest\/build\/lobby\/shop\/pass/);
 });
+
+test('SZv3 #1098-#1116: who:slowo, who status, own, PR1, assignmenty', () => {
+  const korpus = require('./szv3-korpus.json');
+  for (const id of [1098, 1100, 1101, 1103, 1104, 1106, 1110, 1111,
+      1112, 1115, 1116]) {
+    const w = korpus.wiadomosci.find(x => x.id === id);
+    assert.ok(w, '#' + id);
+    const pl = paw.dekoduj(w.body);
+    assert.ok(!/nieznana sylaba/.test(pl), '#' + id);
+    const zwrot = paw.kodujSZv3(pl);
+    assert.ok(zwrot.length <= w.body.length,
+      '#' + id + ' ' + zwrot.length + ' > ' + w.body.length + ' ' + zwrot);
+    assert.ok(!/nieznana sylaba/.test(paw.dekoduj(zwrot)), '#' + id);
+  }
+  // Naglowek who:slowo doslownie, gole who status zachowuje slowo.
+  assert.strictEqual(paw.dekoduj('c:kara;c?DAO'),
+    'c:kara; cwel propozycja: dao');
+  assert.strictEqual(paw.kodujSZv3(paw.dekoduj('c:kara;c?DAO')),
+    'c:kara;c?DAO');
+  assert.match(paw.dekoduj('o status #1101: x'), /^osaka status #1101:/);
+  assert.match(paw.kodujSZv3('osaka status #1101: x'), /^o status #1101:/);
+  assert.match(paw.dekoduj(paw.kodujSZv3(
+    paw.dekoduj('d status #1098/#1101: PawOS = triage'))),
+    /debil status #1098\/#1101/);
+  // own przed rzeczownikiem i PR<cyfra> doslownie, nie wlasny szyfr
+  // ani rhythm+liczba; assignment rekompresuje tematy.
+  assert.match(paw.dekoduj('o: cute slow own assets'), /own assets/);
+  assert.doesNotMatch(paw.dekoduj('o+PV PR1 OPEN'), /rhythm 1/);
+  assert.match(paw.dekoduj('o+PV PR1 OPEN'), /PR1/);
+  assert.strictEqual(
+    paw.kodujSZv3(paw.dekoduj(
+      'c:SWARM c=PV/BR/shop d=PawOS p=novel/SZ o=skins3D/shop')),
+    'c:SWARM c=PV/BR/shop d=PawOS p=novel/SZ o=skins3D/shop');
+  // URL i nazwa forka z myslnikiem bez kompresji tematow w srodku.
+  assert.match(paw.kodujSZv3(paw.dekoduj(
+    'o+PV PR1 https://github.com/antlerpaw/pawverse/pull/1 ' +
+    'fork osaka-skins3D-shop +377')),
+    /pawverse\/pull\/1 fork osaka-skins3D-shop/);
+});

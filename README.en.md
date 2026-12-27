@@ -214,6 +214,13 @@ unknown topic never drops the whole line into syllabic fallback;
 `puppygirl` encodes back as `PJ` (`S3+PJ`, `+PJ`) and `tryb` as `MD`
 in topic position (`AAA/MD`).
 
+Since 1.16.0, samples #1098-#1116: a `who:word` header (`c:SWARM`,
+`c:kara`) and bare `who status` decode without error and keep the
+status word on round-trip; assignments and slash lists re-compress
+topics (`c=PV/BR/shop`, `p+novel/SZ`); `own assets` and `PR1`
+(pull request) stay literal; URLs and hyphenated names after who
+(`osaka-skins3D-shop`) are not compressed.
+
 Since 1.4.0 cwel semantics: `paw i/a/s/c/l/d/b/o/w/v/p` commands
 (init/add/status/commit/log/diff/branch/checkout/show/verify/push),
 `out .=clean +x -x` output (clean/added/removed), clause `-x` means

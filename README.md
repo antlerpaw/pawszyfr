@@ -247,6 +247,13 @@ temat nigdy nie zrzuca całej linii do zapisu sylabicznego; `puppygirl`
 wraca jako `PJ` (`S3+PJ`, `+PJ`), a `tryb` jako `MD` w pozycji tematu
 (`AAA/MD`).
 
+Od 1.16.0 próbki #1098-#1116: nagłówek `who:słowo` (`c:SWARM`,
+`c:kara`) i gołe `who status` dekodują się bez błędu i zachowują
+słowo status w round-tripie; assignmenty i listy po slashu
+rekompresują tematy (`c=PV/BR/shop`, `p+novel/SZ`); `own assets`
+i `PR1` (pull request) zostają dosłownie; URL i nazwy z myślnikiem
+po who (`osaka-skins3D-shop`) bez kompresji.
+
 W kodzie: `paw.kategorieKar`, `paw.slownikKar` (słowo → token),
 `paw.tokenyKar` (token → słowo), `paw.tematySZv3`, `paw.kodujSZv3`,
 `paw.slownikSZv3` (kto/akty/tematy), `paw.dekodujSemantycznie`,

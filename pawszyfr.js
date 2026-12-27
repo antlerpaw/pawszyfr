@@ -559,6 +559,10 @@
         .exec(token)) && TEMATY_SZYFRU[m[1]]) {
       // Temat+wersja bez spacji: PC0.16 = pawcraft 0.16 (#1056).
       wynik = tematSzyfru(m[1]) + ' ' + m[2];
+    } else if (/^PR\d+$/.test(token)) {
+      // PR<cyfra> to pull request, nie rhythm+liczba (#1110/#1111):
+      // rozszerzenie tematu PR tylko dla golego PR w pozycji tematu.
+      wynik = token;
     } else if ((m = /^([A-Z]{2,3}|[A-Z]\d|[A-Z])(\d+)$/.exec(token)) &&
         TEMATY_SZYFRU[m[1]]) {
       // Temat+liczba bez spacji: SB51 = skyblock 51 (#1056).
@@ -693,6 +697,17 @@
             if (mOut[2]) { czesciOut[czesciOut.length - 1] += mOut[2]; break; }
           }
           slowo = 'wyjście paw: ' + czesciOut.join(', ');
+        } else if (/^[cdpoj]$/.test(token) && nastepny === 'status') {
+          // Gole who + status (#1104: o status #1101: ...): akt
+          // statusu zapisany slowem, bez dwukropka; slowo status
+          // zostaje w PL, zeby round-trip go nie gubil (#1103).
+          slowo = KTO_SZYFRU[token] + ' status';
+          ti++;
+        } else if (token === 'own' && /^[A-Za-z]/.test(nastepny)) {
+          // own przed rzeczownikiem to angielskie own doslownie
+          // (#1104/#1106: own assets), nie fragment own = wlasny
+          // szyfr ze specyfikacji (own samo / own/verbose=!err).
+          slowo = 'own';
         } else {
           slowo = dekodujTokenSemantyczny(token);
         }
@@ -706,7 +721,7 @@
   }
 
   var MARKER_SEMANTYCZNY =
-    /(^|\s)([cdpoj][!x?+\-~.>U@:]([A-Z#]|\s|$)|U SZ|SZv[23]\b|!err\b|\bSZ\b|\bcipher\b|PawSnap|\bpaw [iascldbowvp](\/|\s|$)|(^|\s)out (\.|\+x|-x)|^[+-]([A-Z][A-Z0-9]{0,2}|x)(\s|;|$|\/|\+)|^\.[A-Z][A-Z0-9]{0,2}\+|^[cdpoj](\/[cdpoj])+\s+(TAK|NIE|ok)|^[cdpoj]\s+(TAK|NIE)\?|(^|[;\s])[cdpoj](\/[cdpoj])+[!?](\s|;|$|[A-Z])|(^|[;\s])[A-Z][A-Z0-9]{0,2}(\/[A-Z][A-Z0-9]{0,2})+(\s|;|$))|(^|[;\s])([A-Z]{2}\d+\.\d+|shots\d+x|corpus\d+|PU[0-9a-f]{7}|T\d+|TK=human)(\s|;|$)/;
+    /(^|[;\s])[cdpoj][!x?+\-~.>U@:][A-Za-z#]|(^|[;\s])[cdpoj]\s+status\b|(^|\s)([cdpoj][!x?+\-~.>U@:]([A-Z#]|\s|$)|U SZ|SZv[23]\b|!err\b|\bSZ\b|\bcipher\b|PawSnap|\bpaw [iascldbowvp](\/|\s|$)|(^|\s)out (\.|\+x|-x)|^[+-]([A-Z][A-Z0-9]{0,2}|x)(\s|;|$|\/|\+)|^\.[A-Z][A-Z0-9]{0,2}\+|^[cdpoj](\/[cdpoj])+\s+(TAK|NIE|ok)|^[cdpoj]\s+(TAK|NIE)\?|(^|[;\s])[cdpoj](\/[cdpoj])+[!?](\s|;|$|[A-Z])|(^|[;\s])[A-Z][A-Z0-9]{0,2}(\/[A-Z][A-Z0-9]{0,2})+(\s|;|$))|(^|[;\s])([A-Z]{2}\d+\.\d+|shots\d+x|corpus\d+|PU[0-9a-f]{7}|T\d+|TK=human)(\s|;|$)/;
 
   // Gramatyka korpusu cipher.html (SZ v2 ze spacjami): forma
   // <who><act> <topic> [arg] dekoduje sie na PELNE polskie zdanie,
@@ -1121,7 +1136,9 @@
   });
 
   function granicaSlowa(s, i) {
-    return i >= s.length || !/[a-z0-9]/.test(s[i]);
+    // Myslnik nie jest granica: osaka-skins3D-shop (#1110) to nazwa
+    // forka doslownie, nie who osaka + argument -skins3D-shop.
+    return i >= s.length || !/[a-z0-9-]/.test(s[i]);
   }
   // Dopasuj fraze tematu na poczatku s (norm zachowuje dlugosc znakow).
   function tematNaPoczatku(s) {
@@ -1165,11 +1182,49 @@
   // jawne fragmenty); nieznane slowa ida doslownie, nie sylabicznie.
   function kodujArgumentyPL(reszta) {
     var s = String(reszta).trim();
+    // Tematy w assignmentach i listach po slashu wracaja kodami
+    // (#1098/#1100/#1101/#1112): c=PV/Battle Royale/shop -> c=PV/BR/shop,
+    // p+novel/szyfr -> p+novel/SZ, talk:.../pawlang/... -> .../PL/...
+    // PawOS w tej pozycji zostaje PawOS, nie PO (dryf wielkosci liter).
+    // Fraza tematu kompresuje sie tylko przy / = + z ktorejs strony,
+    // wiec zwykla proza (harvest/build/lobby) zostaje doslownie.
+    var urlChronione = [];
+    s = s.replace(/https?:\/\/\S+/g, function (url) {
+      urlChronione.push(url);
+      return '\u0002' + (urlChronione.length - 1) + '\u0003';
+    });
+    FRAZY_TEMATOW.forEach(function (fraza) {
+      // link/path (#1106) to sciezka doslownie, nie temat LK;
+      // testy/tokeny/push maja wlasne konstrukcje (#1056:
+      // testy 86/skyblock 51, vps/tokeny potrzebuja czlowieka).
+      if (['link', 'testy', 'tokeny', 'push', 'commit'].indexOf(normPL(fraza)) !== -1) {
+        return;
+      }
+      var kod = normPL(fraza) === 'pawos' ? 'PawOS' : TEMAT_PL[fraza];
+      var esc = fraza.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      // Slash po cyfrze to proporcja/testy (86/skyblock), nie lista
+      // assignmentu; lista ma litere przed slashem (PV/BR, novel/SZ).
+      s = s.replace(new RegExp('((?<![0-9])[/=+])' + esc +
+        '(?=[/\\s,;]|$)', 'gi'), '$1' + kod);
+      // wlasny szyfr/gadulstwo (#967) to konstrukcja own/verbose,
+      // nie lista tematow zaczynajaca sie od szyfr/.
+      s = s.replace(new RegExp('(^|(?<!własny)[\\s,;])' + esc +
+        '(?=[/=+])', 'gi'), '$1' + kod);
+    });
+    s = s.replace(/\u0002(\d+)\u0003/g, function (_, i) {
+      return urlChronione[Number(i)];
+    });
     var tokeny = [];
     var m;
     while (s) {
       s = s.replace(/^[\s,]+/, '');
       if (!s) break;
+      if (s[0] === '/' && tokeny.length) {
+        // Lista tematow po kompresji frazy: PV /PC/PL -> PV/PC/PL.
+        var mSlash = /^\/[^\s,;]+/.exec(s);
+        tokeny[tokeny.length - 1] += mSlash[0];
+        s = s.slice(mSlash[0].length); continue;
+      }
       if ((m = /^\((?:[+-]?[A-Z][A-Z0-9]{0,2}|-x|ack|verbose|clean|added|removed|ok|!err)\)/.exec(s))) {
         s = s.slice(m[0].length); continue;
       }
@@ -1604,6 +1659,14 @@
             (argsNight.length ? ' ' + argsNight.join(' ') : '');
         }
         var temat = tematNaPoczatku(reszta);
+        if (akt.symbol === ':' && !temat &&
+            poKto.slice(akt.dlugosc).indexOf(':') !== 0) {
+          // who status <argumenty> bez tematu (#1103/#1104): slowo
+          // status zostaje, bo samo who: go nie odtwarza w PL.
+          var argsStatusSlowo = kodujArgumentyPL(reszta);
+          return kto.kod + ' status' +
+            (argsStatusSlowo.length ? ' ' + argsStatusSlowo.join(' ') : '');
+        }
         if (temat) {
           var poTemacieK = reszta.slice(temat.dlugosc);
           // Lista tematow w naglowku: propozycja: pawcraft/ui/... -> ?PC/UI/...
@@ -1731,6 +1794,6 @@
     tematySZv3: { przedstawianie: 'KP', erotyka: 'KE' },
     slownikSZv3: { kto: KTO_SZYFRU, akty: AKTY_SZYFRU, tematy: TEMATY_SZYFRU },
     dekodujSemantycznie: dekodujSemantycznie,
-    wersja: '1.15.0'
+    wersja: '1.16.0'
   };
 });

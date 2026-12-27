@@ -223,7 +223,10 @@ summary{cursor:pointer;font-weight:800}
       Battle Royale”, proporcja <b>1:1</b> jeden token (1.14.0, próbka
       #1082). Nieznany kod tematu <b>c?XX</b> dekoduje się dosłownie
       jako temat i wraca tym samym kodem, bez spadania do sylab
-      (1.15.0, próbki #1078-#1084).
+      (1.15.0, próbki #1078-#1084). Nagłówek <b>c:kara</b> i gołe
+      <b>o status</b> dekodują się bez błędu, assignmenty rekompresują
+      tematy (<b>c=PV/BR/shop</b>), <b>own assets</b> i <b>PR1</b> zostają
+      dosłownie (1.16.0, próbki #1098-#1116).
       Przełącznik <b>format SZv3</b> koduje tekst od razu do linii SZv3,
       a polskie zdania DAO wracają krótką linią semantyczną SZv3
       zamiast długich sylab.</p>
