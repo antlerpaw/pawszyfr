@@ -543,3 +543,13 @@ test('SZv3 #1098-#1116: who:slowo, who status, own, PR1, assignmenty', () => {
     'fork osaka-skins3D-shop +377')),
     /pawverse\/pull\/1 fork osaka-skins3D-shop/);
 });
+
+test('SZv3: gole who + akt jako osobny token (#1117)', () => {
+  assert.strictEqual(paw.dekoduj('o x kara #1116;PL tak,kar=x'),
+    'osaka NIE kara #1116; pawlang tak,kar=x');
+  assert.strictEqual(
+    paw.kodujSemantycznie(paw.dekoduj('o x kara #1116;PL tak,kar=x')),
+    'ox kara #1116;PL tak,kar=x');
+  assert.strictEqual(paw.dekoduj('c ! Creative #1121'),
+    'cwel TAK Creative #1121');
+});

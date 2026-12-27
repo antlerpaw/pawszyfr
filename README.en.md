@@ -220,7 +220,9 @@ status word on round-trip (1.16.1: also mid-clause, #1103);
 assignments and slash lists re-compress
 topics (`c=PV/BR/shop`, `p+novel/SZ`); `own assets` and `PR1`
 (pull request) stay literal; URLs and hyphenated names after who
-(`osaka-skins3D-shop`) are not compressed.
+(`osaka-skins3D-shop`) are not compressed. Since 1.16.2, sample
+#1117: bare who + act as a separate token (`o x kara`) means the
+same as the glued form (`ox kara`) and encodes back glued.
 
 Since 1.4.0 cwel semantics: `paw i/a/s/c/l/d/b/o/w/v/p` commands
 (init/add/status/commit/log/diff/branch/checkout/show/verify/push),

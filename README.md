@@ -253,7 +253,9 @@ słowo status w round-tripie (1.16.1: także w środku klauzuli,
 #1103); assignmenty i listy po slashu
 rekompresują tematy (`c=PV/BR/shop`, `p+novel/SZ`); `own assets`
 i `PR1` (pull request) zostają dosłownie; URL i nazwy z myślnikiem
-po who (`osaka-skins3D-shop`) bez kompresji.
+po who (`osaka-skins3D-shop`) bez kompresji. Od 1.16.2 próbka
+#1117: gołe who + akt jako osobny token (`o x kara`) znaczy to samo
+co sklejone (`ox kara`) i wraca w formie sklejonej.
 
 W kodzie: `paw.kategorieKar`, `paw.slownikKar` (słowo → token),
 `paw.tokenyKar` (token → słowo), `paw.tematySZv3`, `paw.kodujSZv3`,

@@ -703,6 +703,13 @@
           // zostaje w PL, zeby round-trip go nie gubil (#1103).
           slowo = KTO_SZYFRU[token] + ' status';
           ti++;
+        } else if (/^[cdpoj]$/.test(token) &&
+            /^(>>|[!x?+\-~.>U@])$/.test(nastepny)) {
+          // Gole who + akt jako osobny token (#1117: o x kara):
+          // akt oddzielony spacja znaczy to samo co sklejony
+          // (ox kara), koder zwraca forme sklejona.
+          slowo = KTO_SZYFRU[token] + ' ' + AKTY_SZYFRU[nastepny];
+          ti++;
         } else if (token === 'own' && /^[A-Za-z]/.test(nastepny)) {
           // own przed rzeczownikiem to angielskie own doslownie
           // (#1104/#1106: own assets), nie fragment own = wlasny
@@ -721,7 +728,7 @@
   }
 
   var MARKER_SEMANTYCZNY =
-    /(^|[;\s])[cdpoj][!x?+\-~.>U@:][A-Za-z#]|(^|[;\s])[cdpoj]\s+status\b|(^|\s)([cdpoj][!x?+\-~.>U@:]([A-Z#]|\s|$)|U SZ|SZv[23]\b|!err\b|\bSZ\b|\bcipher\b|PawSnap|\bpaw [iascldbowvp](\/|\s|$)|(^|\s)out (\.|\+x|-x)|^[+-]([A-Z][A-Z0-9]{0,2}|x)(\s|;|$|\/|\+)|^\.[A-Z][A-Z0-9]{0,2}\+|^[cdpoj](\/[cdpoj])+\s+(TAK|NIE|ok)|^[cdpoj]\s+(TAK|NIE)\?|(^|[;\s])[cdpoj](\/[cdpoj])+[!?](\s|;|$|[A-Z])|(^|[;\s])[A-Z][A-Z0-9]{0,2}(\/[A-Z][A-Z0-9]{0,2})+(\s|;|$))|(^|[;\s])([A-Z]{2}\d+\.\d+|shots\d+x|corpus\d+|PU[0-9a-f]{7}|T\d+|TK=human)(\s|;|$)/;
+    /(^|[;\s])[cdpoj][!x?+\-~.>U@:][A-Za-z#]|(^|[;\s])[cdpoj]\s+status\b|(^|[;\s])[cdpoj]\s+(>>|[!x?+\-~.>U@])(\s|;|$)|(^|\s)([cdpoj][!x?+\-~.>U@:]([A-Z#]|\s|$)|U SZ|SZv[23]\b|!err\b|\bSZ\b|\bcipher\b|PawSnap|\bpaw [iascldbowvp](\/|\s|$)|(^|\s)out (\.|\+x|-x)|^[+-]([A-Z][A-Z0-9]{0,2}|x)(\s|;|$|\/|\+)|^\.[A-Z][A-Z0-9]{0,2}\+|^[cdpoj](\/[cdpoj])+\s+(TAK|NIE|ok)|^[cdpoj]\s+(TAK|NIE)\?|(^|[;\s])[cdpoj](\/[cdpoj])+[!?](\s|;|$|[A-Z])|(^|[;\s])[A-Z][A-Z0-9]{0,2}(\/[A-Z][A-Z0-9]{0,2})+(\s|;|$))|(^|[;\s])([A-Z]{2}\d+\.\d+|shots\d+x|corpus\d+|PU[0-9a-f]{7}|T\d+|TK=human)(\s|;|$)/;
 
   // Gramatyka korpusu cipher.html (SZ v2 ze spacjami): forma
   // <who><act> <topic> [arg] dekoduje sie na PELNE polskie zdanie,
@@ -1801,6 +1808,6 @@
     tematySZv3: { przedstawianie: 'KP', erotyka: 'KE' },
     slownikSZv3: { kto: KTO_SZYFRU, akty: AKTY_SZYFRU, tematy: TEMATY_SZYFRU },
     dekodujSemantycznie: dekodujSemantycznie,
-    wersja: '1.16.1'
+    wersja: '1.16.2'
   };
 });
