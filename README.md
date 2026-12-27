@@ -259,7 +259,10 @@ co sklejone (`ox kara`) i wraca w formie sklejonej. Od 1.16.3
 próbki #1144/#1145/#1148: temat sklejony z id (`PAWLANS#1119`,
 `tabs#1147`) to token dosłowny, nagłówek who!temat w środku linii
 (po prefiksie #id albo temacie#id) i plain shorthand (`c!ZERG`,
-`c!STOP`) wracają 1:1 bez ekspansji sylabicznej.
+`c!STOP`) wracają 1:1 bez ekspansji sylabicznej. Od 1.16.4 próbka
+#1158: lista akronimów spoza słownika tematów (`GPU/TPM/SB`) zostaje
+dosłownie, `SB` nie udaje skyblocka w kontekście sprzętu, a
+`bez` + lista akronimów wraca jako `no` + lista.
 
 W kodzie: `paw.kategorieKar`, `paw.slownikKar` (słowo → token),
 `paw.tokenyKar` (token → słowo), `paw.tematySZv3`, `paw.kodujSZv3`,

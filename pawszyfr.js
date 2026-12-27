@@ -644,9 +644,23 @@
     } else if (token === 'U') {
       wynik = 'przestudiuj';
     } else if (token.indexOf('/') !== -1) {
-      wynik = token.split('/').map(function (czesc) {
-        return FRAGMENTY_SZYFRU[czesc] || tematSzyfru(czesc);
-      }).join('/');
+      var czesciSlash = token.split('/');
+      var nieznaneSlash = czesciSlash.filter(function (czesc) {
+        return !FRAGMENTY_SZYFRU[czesc] && !TEMATY_SZYFRU[czesc];
+      }).length;
+      // Lista akronimow spoza slownika tematow (GPU/TPM/SB, #1158):
+      // wiekszosc czesci nieznana, wiec calosc doslownie, zeby SB nie
+      // udawalo skyblocka w kontekscie sprzetu. Krotkie listy z tematem
+      // (AAA/MD) nadal rozwijaja temat.
+      wynik = czesciSlash.length >= 3 &&
+          czesciSlash.every(function (czesc) {
+            return /^[A-Z][A-Z0-9]{1,}$/.test(czesc);
+          }) &&
+          nieznaneSlash * 2 > czesciSlash.length
+        ? token
+        : czesciSlash.map(function (czesc) {
+            return FRAGMENTY_SZYFRU[czesc] || tematSzyfru(czesc);
+          }).join('/');
     } else if (FRAGMENTY_SZYFRU[token]) {
       wynik = FRAGMENTY_SZYFRU[token];
     } else if (/^[a-z]+(-[a-z]+)+$/.test(token)) {
@@ -1385,6 +1399,15 @@
       if (/^blad \(!err\)/.test(n)) {
         tokeny.push('!err'); s = s.slice('blad (!err)'.length); continue;
       }
+      if ((m = /^bez\s+([A-Z][A-Z0-9]{1,}(?:\/[A-Z][A-Z0-9]{1,})+)/.exec(s)) &&
+          m[1].split('/').filter(function (czesc) {
+            return !TEMATY_SZYFRU[czesc];
+          }).length * 2 > m[1].split('/').length) {
+        // bez GPU/TPM/SB wraca jako no GPU/TPM/SB (#1158): lista
+        // akronimow spoza tematow, nie -SB (skyblock). Lista samych
+        // tematow (bez S3/PJ) idzie dalej stara sciezka -S3/PJ.
+        tokeny.push('no', m[1]); s = s.slice(m[0].length); continue;
+      }
       if ((m = /^(dodaj|usun|bez)\s+/.exec(n))) {
         var po = s.slice(m[0].length);
         var tematy = [];
@@ -1813,6 +1836,6 @@
     tematySZv3: { przedstawianie: 'KP', erotyka: 'KE' },
     slownikSZv3: { kto: KTO_SZYFRU, akty: AKTY_SZYFRU, tematy: TEMATY_SZYFRU },
     dekodujSemantycznie: dekodujSemantycznie,
-    wersja: '1.16.3'
+    wersja: '1.16.4'
   };
 });

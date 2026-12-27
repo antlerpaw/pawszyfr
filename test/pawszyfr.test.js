@@ -572,3 +572,17 @@ test('SZv3: temat#id i naglowek w srodku linii (#1144/#1145/#1148)', () => {
     assert.doesNotMatch(zPowrotem, /status: szyfr| ri(;|$)/, linia);
   }
 });
+
+test('SZv3: lista akronimow spoza tematow doslownie (#1158)', () => {
+  const linia = 'c!FN real play ref;VM no GPU/TPM/SB;Fandom+video';
+  const pl = paw.dekoduj(linia);
+  assert.strictEqual(pl,
+    'cwel TAK: FN real play ref; VM bez GPU/TPM/SB; Fandom+video');
+  assert.strictEqual(paw.kodujSemantycznie(pl), linia);
+  assert.strictEqual(paw.kodujSZv3(pl), linia);
+  // Krotka lista z tematem nadal rozwija temat (AAA/MD), a samo SB
+  // w pozycji tematu nadal znaczy skyblock.
+  assert.strictEqual(paw.dekoduj('c?PL AAA/MD'),
+    'cwel propozycja: pawlang AAA/tryb');
+  assert.match(paw.dekoduj('c!SZU #1044;SB UI MB ok'), /skyblock ui mobile/);
+});

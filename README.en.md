@@ -226,7 +226,11 @@ same as the glued form (`ox kara`) and encodes back glued. Since
 1.16.3, samples #1144/#1145/#1148: a topic glued to an id
 (`PAWLANS#1119`, `tabs#1147`) is a literal token, a who!topic header
 mid-line (after an #id prefix or topic#id) and plain shorthand
-(`c!ZERG`, `c!STOP`) round-trip 1:1 without syllabic expansion.
+(`c!ZERG`, `c!STOP`) round-trip 1:1 without syllabic expansion. Since
+1.16.4, sample #1158: a slash list of acronyms outside the topic
+dictionary (`GPU/TPM/SB`) stays literal, so `SB` does not pose as
+skyblock in a hardware context, and `bez` + acronym list encodes
+back as `no` + list.
 
 Since 1.4.0 cwel semantics: `paw i/a/s/c/l/d/b/o/w/v/p` commands
 (init/add/status/commit/log/diff/branch/checkout/show/verify/push),
