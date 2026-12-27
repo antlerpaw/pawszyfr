@@ -523,6 +523,11 @@ test('SZv3 #1098-#1116: who:slowo, who status, own, PR1, assignmenty', () => {
   assert.match(paw.dekoduj(paw.kodujSZv3(
     paw.dekoduj('d status #1098/#1101: PawOS = triage'))),
     /debil status #1098\/#1101/);
+  // who status w srodku klauzuli (#1103 po emoji) tez zachowuje
+  // slowo po wklejeniu z powrotem, nie tylko na poczatku klauzuli.
+  const w1103 = korpus.wiadomosci.find(x => x.id === 1103);
+  assert.match(paw.dekoduj(paw.kodujSZv3(paw.dekoduj(w1103.body))),
+    /debil status #1098\/#1101/);
   // own przed rzeczownikiem i PR<cyfra> doslownie, nie wlasny szyfr
   // ani rhythm+liczba; assignment rekompresuje tematy.
   assert.match(paw.dekoduj('o: cute slow own assets'), /own assets/);

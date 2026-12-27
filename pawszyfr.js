@@ -1510,6 +1510,13 @@
             tokeny.push(kto.kod + aktA.symbol + tematA.kod);
             s = resztaA.slice(tematA.dlugosc); continue;
           }
+          if (aktA.slowo === 'status') {
+            // who status bez tematu takze w srodku argumentow
+            // (#1103: ... debil status #1098/#1101: ... po emoji):
+            // slowo status zostaje, samo d: go nie odtwarza.
+            tokeny.push(kto.kod, 'status');
+            s = poKtoA.slice(aktA.dlugosc); continue;
+          }
           // who + akt bez tematu zostaje sklejone: debil robie -> d+
           tokeny.push(kto.kod + aktA.symbol);
           s = poKtoA.slice(aktA.dlugosc); continue;
@@ -1794,6 +1801,6 @@
     tematySZv3: { przedstawianie: 'KP', erotyka: 'KE' },
     slownikSZv3: { kto: KTO_SZYFRU, akty: AKTY_SZYFRU, tematy: TEMATY_SZYFRU },
     dekodujSemantycznie: dekodujSemantycznie,
-    wersja: '1.16.0'
+    wersja: '1.16.1'
   };
 });

@@ -249,7 +249,8 @@ wraca jako `PJ` (`S3+PJ`, `+PJ`), a `tryb` jako `MD` w pozycji tematu
 
 Od 1.16.0 próbki #1098-#1116: nagłówek `who:słowo` (`c:SWARM`,
 `c:kara`) i gołe `who status` dekodują się bez błędu i zachowują
-słowo status w round-tripie; assignmenty i listy po slashu
+słowo status w round-tripie (1.16.1: także w środku klauzuli,
+#1103); assignmenty i listy po slashu
 rekompresują tematy (`c=PV/BR/shop`, `p+novel/SZ`); `own assets`
 i `PR1` (pull request) zostają dosłownie; URL i nazwy z myślnikiem
 po who (`osaka-skins3D-shop`) bez kompresji.
