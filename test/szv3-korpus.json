@@ -576,6 +576,19 @@
    "id": 1158,
    "szv3": "c!FN real play ref;VM no GPU/TPM/SB;Fandom+video",
    "pl": "cwel TAK: FN real play ref; VM bez GPU/TPM/SB; Fandom+video"
+  },
+  {
+   "id": 1201,
+   "szv3": "SZ: snk +6",
+   "pl": "szyfr: snk +6"
+  },
+  {
+   "szv3": "PV: snk +6 T=1/1",
+   "pl": "pawverse: snk +6 testy 1/1"
+  },
+  {
+   "szv3": "PH/cipher.html",
+   "pl": "hub: cipher.html"
   }
  ]
 }

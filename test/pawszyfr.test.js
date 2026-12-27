@@ -622,4 +622,19 @@ test('SZv3: etykieta sz: na poczatku linii (#1201)', () => {
   assert.ok(sz.length <= w.body.length, sz.length + ' > ' + w.body.length);
   assert.match(paw.dekoduj(sz), /^szyfr: snk \+6/);
   assert.strictEqual(paw.dekoduj('sz: snk +6'), 'szyfr: snk +6');
+  // 1.16.7: wklejenie odkodowanego PL z powrotem do kodera strony
+  // (kodujSZv3) ma rekompresowac naglowek "szyfr:" do krotkiej
+  // linii raportu, nie spadac do zapisu sylabicznego (235->729).
+  const zPowrotem = paw.kodujSZv3(pl);
+  assert.ok(zPowrotem.length <= w.body.length * 1.2,
+    zPowrotem.length + ' > 1.2x ' + w.body.length);
+  assert.strictEqual(paw.dekoduj(zPowrotem), pl);
+  assert.match(zPowrotem, /^SZ: snk \+6/);
+  // Analogicznie inne odkodowane naglowki tematow.
+  assert.strictEqual(paw.kodujSZv3('pawverse: snk +6 testy 1/1'),
+    'PV: snk +6 T=1/1');
+  assert.strictEqual(paw.dekoduj('PV: snk +6 T=1/1'),
+    'pawverse: snk +6 testy 1/1');
+  assert.strictEqual(paw.kodujSZv3('hub: cipher.html'), 'PH/cipher.html');
+  assert.strictEqual(paw.dekoduj('PH/cipher.html'), 'hub: cipher.html');
 });

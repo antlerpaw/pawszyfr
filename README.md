@@ -267,7 +267,12 @@ dosłownie, `SB` nie udaje skyblocka w kontekście sprzętu, a
 token dosłowny, nie lista tematów; koder nigdy nie rzuca ani nie
 zabija konwersji live (siatka bezpieczeństwa per klauzula). Od 1.16.6
 próbka #1201: etykieta `sz:` na początku linii to mała forma tematu
-SZ = szyfr, reszta linii jawna/semantyczna, koder zwraca `SZ:`.
+SZ = szyfr, reszta linii jawna/semantyczna, koder zwraca `SZ:`. Od
+1.16.7 ta sama próbka w drugą stronę: wklejenie odkodowanego
+`szyfr: ...` z powrotem do kodera rekompresuje nagłówek tematu do
+krótkiej linii raportu (`SZ: ...`, analogicznie `pawverse:` -> `PV:`,
+`hub: plik` -> `PH/plik`) zamiast ekspansji sylabicznej; round-trip
+#1201 porównywalny z oryginałem, paste-back bez utraty tokenów.
 
 W kodzie: `paw.kategorieKar`, `paw.slownikKar` (słowo → token),
 `paw.tokenyKar` (token → słowo), `paw.tematySZv3`, `paw.kodujSZv3`,

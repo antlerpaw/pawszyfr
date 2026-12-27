@@ -661,12 +661,15 @@
         : czesciSlash.map(function (czesc) {
             return FRAGMENTY_SZYFRU[czesc] || tematSzyfru(czesc);
           }).join('/');
-    } else if (token === 'sz' && sufiks === ':') {
-      // Etykieta sz: na poczatku linii (#1201: sz: snk +6 ...) to
-      // mala forma tematu SZ = szyfr, reszta linii jawna/semantyczna;
-      // bez tego linia spadala do zapisu klasycznego i rzucala
-      // 'nieznana sylaba: sz:'. Koder zwraca forme SZ:.
-      wynik = 'szyfr';
+    } else if (sufiks === ':' &&
+        (token === 'sz' || TEMATY_SZYFRU[token])) {
+      // Etykieta tematu z dwukropkiem na poczatku linii raportu
+      // (#1201: sz: snk +6 ...; koder zwraca SZ:, analogicznie PV:,
+      // T: itd.) to temat SZv3, reszta linii jawna/semantyczna; bez
+      // tego linia spadala do zapisu klasycznego i rzucala
+      // 'nieznana sylaba: pv:'. Mala forma tylko sz:, zeby polskie
+      // slowa z dwukropkiem nie udawaly kodow tematow.
+      wynik = tematSzyfru(token.toUpperCase());
     } else if (FRAGMENTY_SZYFRU[token]) {
       wynik = FRAGMENTY_SZYFRU[token];
     } else if (/^[a-z]+(-[a-z]+)+$/.test(token)) {
@@ -1000,6 +1003,18 @@
       var tokeny = linia.split(/[;\s]+/).filter(Boolean);
       if (tokeny.length && tokeny.every(function (t) { return TOKEN_KARY.test(t); })) {
         return 'kary';
+      }
+      // Etykieta tematu z dwukropkiem na poczatku linii raportu
+      // (sz:/SZ:/PV:/T: ...) to linia semantyczna, nie klasyczna.
+      var mEtykieta = /^([A-Z][A-Z0-9]{0,2}|sz):/.exec(linia);
+      if (mEtykieta && TEMATY_SZYFRU[mEtykieta[1].toUpperCase()]) {
+        return 'semantyczny';
+      }
+      // Forma TEMAT/plik na poczatku linii (PH/cipher.html ze spec,
+      // koder: "hub: cipher.html" -> PH/cipher.html) tez semantyczna.
+      var mSlashTemat = /^([A-Z][A-Z0-9]{0,2})\//.exec(linia);
+      if (mSlashTemat && TEMATY_SZYFRU[mSlashTemat[1]]) {
+        return 'semantyczny';
       }
       if (MARKER_SEMANTYCZNY.test(linia)) return 'semantyczny';
       return 'klasyczny';
@@ -1824,7 +1839,22 @@
 
   function czySemantycznyPL(tekst) {
     var n = normPL(tekst);
+    // Odkodowany naglowek tematu na poczatku linii (#1201: dekoder
+    // daje "szyfr: snk +6 ...", koder ma wrocic do krotkiej linii
+    // raportu SZ:, nie spadac do zapisu sylabicznego). Analogicznie
+    // inne tematy ("pawverse: ...", "testy: ...") i mala/duza forma
+    // kodu tematu z dwukropkiem ("sz: ...", "SZ: ...").
+    var naglowekTematu = String(tekst).split('\n').some(function (linia) {
+      var s = linia.trim();
+      // Kod tematu z dwukropkiem tylko wielkimi literami (SZ:, PV:)
+      // albo mala forma sz: z #1201; polskie "to:" nie udaje TO.
+      var mKod = /^([A-Z][A-Z0-9]{0,2}|sz):/.exec(s);
+      if (mKod && TEMATY_SZYFRU[mKod[1].toUpperCase()]) return true;
+      var t = tematNaPoczatku(s);
+      return !!(t && s[t.dlugosc] === ':');
+    });
     var silny =
+      naglowekTematu ||
       kodujZdanieKorpusu(tekst) !== null ||
       /\b(cwel|debil|pedal|osaka)\s+(tak|nie|propozycja|robie|blocker|w toku|zrobione|przestudiuj|status|ping|szybko)\b/.test(n) ||
       /\b(cwel|debil|pedal|osaka):/.test(n) ||
@@ -1838,7 +1868,12 @@
       /\bbez\s+(snake|puppygirl|hub|szyfr|git|wasm|pilot)\b/.test(n) ||
       /\bpaw\s+(status|init|add|commit|log|diff|branch|checkout|show|verify|push)\b/.test(n);
     if (!silny) return false;
-    return kodujSemantycznie(tekst).length < String(tekst).trim().length;
+    var zakodowane = kodujSemantycznie(tekst).length;
+    var dlugosc = String(tekst).trim().length;
+    // Naglowek tematu to jawny raport: porownywalna dlugosc wystarczy,
+    // byle nie ekspansja sylabiczna.
+    return naglowekTematu ? zakodowane <= dlugosc * 1.2
+      : zakodowane < dlugosc;
   }
 
   return {
@@ -1854,6 +1889,6 @@
     tematySZv3: { przedstawianie: 'KP', erotyka: 'KE' },
     slownikSZv3: { kto: KTO_SZYFRU, akty: AKTY_SZYFRU, tematy: TEMATY_SZYFRU },
     dekodujSemantycznie: dekodujSemantycznie,
-    wersja: '1.16.5'
+    wersja: '1.16.7'
   };
 });

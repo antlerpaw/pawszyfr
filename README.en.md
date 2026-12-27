@@ -233,7 +233,14 @@ skyblock in a hardware context, and `bez` + acronym list encodes
 back as `no` + list. Since 1.16.5, sample #1166: a lone slash
 surrounded by spaces (`bug-mcp / zastąpieniu`) is a literal token,
 not a topic list; the encoder never throws or kills live conversion
-(per-clause safety net).
+(per-clause safety net). Since 1.16.6, sample #1201: a `sz:` label
+at line start is the small form of topic SZ = cipher, the rest of
+the line stays plain/semantic, the encoder returns `SZ:`. Since
+1.16.7 the same sample the other way: pasting the decoded
+`szyfr: ...` back into the encoder re-compresses the topic header
+into a short report line (`SZ: ...`, likewise `pawverse:` -> `PV:`,
+`hub: file` -> `PH/file`) instead of syllabic expansion; the #1201
+round-trip stays comparable to the original, paste-back lossless.
 
 Since 1.4.0 cwel semantics: `paw i/a/s/c/l/d/b/o/w/v/p` commands
 (init/add/status/commit/log/diff/branch/checkout/show/verify/push),
