@@ -553,3 +553,22 @@ test('SZv3: gole who + akt jako osobny token (#1117)', () => {
   assert.strictEqual(paw.dekoduj('c ! Creative #1121'),
     'cwel TAK Creative #1121');
 });
+
+test('SZv3: temat#id i naglowek w srodku linii (#1144/#1145/#1148)', () => {
+  const linie = [
+    'PAWLANS#1119 LV ok p,rejestr ok',
+    'c!ZERG lobby swipe d/p/o now',
+    'c!STOP adding;read FN fandom all;notes first',
+    'tabs#1147 c!landscape-gameplay+hamburger-lobby;d/p/o?tabs (3/4)',
+    '#1144 c!ZERG lobby swipe d/p/o now',
+    '#1145 c!STOP adding;read FN fandom all;notes first',
+    'c!SZU test'
+  ];
+  for (const linia of linie) {
+    const pl = paw.dekoduj(linia);
+    const zPowrotem = paw.kodujSZv3(pl);
+    assert.strictEqual(zPowrotem, linia, linia);
+    assert.strictEqual(paw.dekoduj(zPowrotem), pl, linia);
+    assert.doesNotMatch(zPowrotem, /status: szyfr| ri(;|$)/, linia);
+  }
+});

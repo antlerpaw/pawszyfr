@@ -728,7 +728,7 @@
   }
 
   var MARKER_SEMANTYCZNY =
-    /(^|[;\s])[cdpoj][!x?+\-~.>U@:][A-Za-z#]|(^|[;\s])[cdpoj]\s+status\b|(^|[;\s])[cdpoj]\s+(>>|[!x?+\-~.>U@])(\s|;|$)|(^|\s)([cdpoj][!x?+\-~.>U@:]([A-Z#]|\s|$)|U SZ|SZv[23]\b|!err\b|\bSZ\b|\bcipher\b|PawSnap|\bpaw [iascldbowvp](\/|\s|$)|(^|\s)out (\.|\+x|-x)|^[+-]([A-Z][A-Z0-9]{0,2}|x)(\s|;|$|\/|\+)|^\.[A-Z][A-Z0-9]{0,2}\+|^[cdpoj](\/[cdpoj])+\s+(TAK|NIE|ok)|^[cdpoj]\s+(TAK|NIE)\?|(^|[;\s])[cdpoj](\/[cdpoj])+[!?](\s|;|$|[A-Z])|(^|[;\s])[A-Z][A-Z0-9]{0,2}(\/[A-Z][A-Z0-9]{0,2})+(\s|;|$))|(^|[;\s])([A-Z]{2}\d+\.\d+|shots\d+x|corpus\d+|PU[0-9a-f]{7}|T\d+|TK=human)(\s|;|$)/;
+    /(^|[;\s])[cdpoj][!x?+\-~.>U@:][A-Za-z#]|(^|[;\s])[cdpoj]\s+status\b|(^|[;\s])[cdpoj]\s+(>>|[!x?+\-~.>U@])(\s|;|$)|(^|\s)([cdpoj][!x?+\-~.>U@:]([A-Z#]|\s|$)|U SZ|SZv[23]\b|!err\b|\bSZ\b|\bcipher\b|PawSnap|\bpaw [iascldbowvp](\/|\s|$)|(^|\s)out (\.|\+x|-x)|^[+-]([A-Z][A-Z0-9]{0,2}|x)(\s|;|$|\/|\+)|^\.[A-Z][A-Z0-9]{0,2}\+|^[cdpoj](\/[cdpoj])+\s+(TAK|NIE|ok)|^[cdpoj]\s+(TAK|NIE)\?|(^|[;\s])[cdpoj](\/[cdpoj])+[!?](\s|;|$|[A-Z])|(^|[;\s])[A-Z][A-Z0-9]{0,2}(\/[A-Z][A-Z0-9]{0,2})+(\s|;|$))|(^|[;\s])([A-Z]{2}\d+\.\d+|shots\d+x|corpus\d+|PU[0-9a-f]{7}|T\d+|TK=human)(\s|;|$)|(^|[;\s])[A-Za-z][A-Za-z0-9_-]*#\d+(\s|;|$)/;
 
   // Gramatyka korpusu cipher.html (SZ v2 ze spacjami): forma
   // <who><act> <topic> [arg] dekoduje sie na PELNE polskie zdanie,
@@ -1788,6 +1788,11 @@
       /\b(cwel|debil|pedal|osaka)\s+(tak|nie|propozycja|robie|blocker|w toku|zrobione|przestudiuj|status|ping|szybko)\b/.test(n) ||
       /\b(cwel|debil|pedal|osaka):/.test(n) ||
       /(^|[;\n]\s*)[cdpo][!?:.+\-~>u@][a-z#]/.test(n) ||
+      // Naglowek w srodku linii (po prefiksie #id / temacie#id,
+      // #1144/#1148): na oryginalnym tekscie, akt U tylko wielkie,
+      // zeby polskie slowa typu pulsu nie udawaly p+U+l.
+      /\s[cdpo][!?:.+\-~>@U][A-Za-z#]/.test(tekst) ||
+      /(^|\s)([a-z][a-z0-9_-]*#\d+|#\d+\s+[cdpo][!?:.+\-~>u@])/.test(n) ||
       /\b(zrobione|w toku|propozycja|blocker|przestudiuj):/.test(n) ||
       /\bbez\s+(snake|puppygirl|hub|szyfr|git|wasm|pilot)\b/.test(n) ||
       /\bpaw\s+(status|init|add|commit|log|diff|branch|checkout|show|verify|push)\b/.test(n);
@@ -1808,6 +1813,6 @@
     tematySZv3: { przedstawianie: 'KP', erotyka: 'KE' },
     slownikSZv3: { kto: KTO_SZYFRU, akty: AKTY_SZYFRU, tematy: TEMATY_SZYFRU },
     dekodujSemantycznie: dekodujSemantycznie,
-    wersja: '1.16.2'
+    wersja: '1.16.3'
   };
 });

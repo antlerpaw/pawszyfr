@@ -222,7 +222,11 @@ topics (`c=PV/BR/shop`, `p+novel/SZ`); `own assets` and `PR1`
 (pull request) stay literal; URLs and hyphenated names after who
 (`osaka-skins3D-shop`) are not compressed. Since 1.16.2, sample
 #1117: bare who + act as a separate token (`o x kara`) means the
-same as the glued form (`ox kara`) and encodes back glued.
+same as the glued form (`ox kara`) and encodes back glued. Since
+1.16.3, samples #1144/#1145/#1148: a topic glued to an id
+(`PAWLANS#1119`, `tabs#1147`) is a literal token, a who!topic header
+mid-line (after an #id prefix or topic#id) and plain shorthand
+(`c!ZERG`, `c!STOP`) round-trip 1:1 without syllabic expansion.
 
 Since 1.4.0 cwel semantics: `paw i/a/s/c/l/d/b/o/w/v/p` commands
 (init/add/status/commit/log/diff/branch/checkout/show/verify/push),

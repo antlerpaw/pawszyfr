@@ -255,7 +255,11 @@ rekompresują tematy (`c=PV/BR/shop`, `p+novel/SZ`); `own assets`
 i `PR1` (pull request) zostają dosłownie; URL i nazwy z myślnikiem
 po who (`osaka-skins3D-shop`) bez kompresji. Od 1.16.2 próbka
 #1117: gołe who + akt jako osobny token (`o x kara`) znaczy to samo
-co sklejone (`ox kara`) i wraca w formie sklejonej.
+co sklejone (`ox kara`) i wraca w formie sklejonej. Od 1.16.3
+próbki #1144/#1145/#1148: temat sklejony z id (`PAWLANS#1119`,
+`tabs#1147`) to token dosłowny, nagłówek who!temat w środku linii
+(po prefiksie #id albo temacie#id) i plain shorthand (`c!ZERG`,
+`c!STOP`) wracają 1:1 bez ekspansji sylabicznej.
 
 W kodzie: `paw.kategorieKar`, `paw.slownikKar` (słowo → token),
 `paw.tokenyKar` (token → słowo), `paw.tematySZv3`, `paw.kodujSZv3`,
