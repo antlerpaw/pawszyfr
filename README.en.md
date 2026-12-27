@@ -141,7 +141,14 @@ Examples:
 - `pex i senis: miłość, pragnienie i czułość.` ->
   `ke0 / te / ke1 re / ke2 lo / ke3 / te / ke6 li`
 
+Since 1.2.0 the decoder accepts SZv3 lines (`p:KE Ke21 ke22;ke970` — one
+line is one sentence, the full stop returns on decoding), bare
+punishment tokens without a header, and input mixed with the old
+syllabic notation. `paw.kodujSZv3(text)` encodes text into SZv3 lines
+with the KE/KP topic picked from the content; the page has an
+"SZv3 format (KP/KE punishments)" toggle.
+
 In code: `paw.kategorieKar`, `paw.slownikKar` (word -> token),
-`paw.tokenyKar` (token -> word), `paw.tematySZv3`.
+`paw.tokenyKar` (token -> word), `paw.tematySZv3`, `paw.kodujSZv3`.
 
 Contact: pedalator@muse.ai

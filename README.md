@@ -139,7 +139,13 @@ Przykłady:
 - `pex i senis: miłość, pragnienie i czułość.` →
   `ke0 / te / ke1 re / ke2 lo / ke3 / te / ke6 li`
 
+Od 1.2.0 dekoder przyjmuje linie SZv3 (`p:KE Ke21 ke22;ke970` — jedna
+linia to jedno zdanie, kropka wraca przy dekodowaniu), gołe tokeny kar
+bez nagłówka i wejście mieszane ze starym zapisem sylabicznym.
+`paw.kodujSZv3(tekst)` koduje tekst do linii SZv3 z tematem KE/KP
+wybranym z treści; strona ma przełącznik „format SZv3 (kary KP/KE)”.
+
 W kodzie: `paw.kategorieKar`, `paw.slownikKar` (słowo → token),
-`paw.tokenyKar` (token → słowo), `paw.tematySZv3`.
+`paw.tokenyKar` (token → słowo), `paw.tematySZv3`, `paw.kodujSZv3`.
 
 Kontakt: pedalator@muse.ai

@@ -101,3 +101,87 @@ test('zgodność wsteczna: stary zapis nadal się dekoduje', () => {
   assert.strictEqual(paw.dekoduj('ke-pa-gi-ko-gu-go-bo-ki / ba-gu-te-pa-da-pa'), 'pawszyfr działa');
   assert.strictEqual(paw.dekoduj('pa'), 'a');
 });
+
+const EROTYKA_SZYFR_V3 = [
+  'p:KE Ke21 ke22 ke970 ke23 ke24;ke25 ke20 ke821 ke19',
+  'p:KE Ke272 ke0 ke1 ke962 ke979;ke984 ke985 ke230 ke15 ke127',
+  'p:KE Ke513 ke136 ke43 ke45 ke47;ke15 ke10 ke11 ke200',
+  'p:KE Ke302 ke42 ke79 ke16 ke83;ke106 ke93 ke96 ke85',
+  'p:KE Ke3 ke4 ke5 ke6 ke2;ke35 ke36 ke37 ke216',
+  'p:KE Ke278 ke17 ke291 ke297 ke100;ke611 ke626 ke542 ke545',
+  'p:KE Ke269 ke307 ke310 ke516 ke519;ke521 ke511 ke508 ke514',
+  'p:KE Ke182 ke184 ke177 ke79 ke195;ke197 ke198 ke199 ke81 ke523',
+  'p:KE Ke18 ke799 ke800 ke803 ke19;ke831 ke835 ke934 ke891',
+  'p:KE Ke261 ke262 ke374 ke377 ke404;ke406 ke409 ke414 ke417',
+  'p:KE Ke248 ke251 ke253 ke255 ke257;ke258 ke223 ke225 ke260',
+  'p:KE Ke606 ke608 ke610 ke24 ke25;ke795 ke796 ke788 ke958',
+  'p:KE Ke854 ke856 ke864 ke866 ke868;ke869 ke871 ke187 ke186',
+  'p:KE Ke903 ke905 ke906 ke908 ke909;ke910 ke912 ke913 ke915 ke914',
+  'p:KE Ke21 ke962 ke963 ke965 ke966;ke970 ke971 ke972 ke973',
+  'p:KE Ke2 ke3 ke4 ke5 ke6;ke7 ke8 ke10 ke11',
+  'p:KE Ke455 ke477 ke487 ke490 ke493;ke495 ke498 ke501 ke503 ke505',
+  'p:KE Ke14 ke15 ke16 ke13 ke12;ke17 ke18 ke19 ke20 ke23'
+].join('\n');
+const EROTYKA_JAWNA =
+  'Kochany proszę zostań razem aksamitna smycz księżyc okno świeca. ' +
+  'Szeptam pex senis najdroższy teraz delikatnie powoli czułe usta ustami. ' +
+  'Całuję policzkiem szyjy wargą powiekę usta szept westchnienie drżenia. ' +
+  'Dotykam skóry ciała dłoń pleców biodrami palcem nadgarstkiem ramieniem. ' +
+  'Pragnienie pożądanie namiętność czułość miłość tkliwość intymności bliskości rozkoszy. ' +
+  'Rozbiera sukienka odsłaniam odkrywa pierś nagi piękne zmysłowy intymna. ' +
+  'Przytulać ściskać trzymać obejmujesz kołysze głaszczę pieścisz tulę całujemy. ' +
+  'Woń perfumy ciepła ciała oddech tętna pulsu bicia sercem gorące. ' +
+  'Łóżko pościelą kołdra poduszce świeca cienia półmroku nocy księżyca. ' +
+  'Kocham kochamy czekam szukasz błagamy wołam opowiadasz odpowiadam śmiasz. ' +
+  'Uśmiechy radością łzami melancholia lękiem obawa tęsknota zazdrości niepokoju. ' +
+  'Jedwabna satynowe koronkowe aksamitna smycz wstążki kokardy łańcuchem klucze. ' +
+  'Wino kieliszkiem czekolada truskawce wiśnię winogrono brzoskwinia słodyczy smaku. ' +
+  'Morze falę plaża piaskiem muszlą rzeki jeziorem strumieniem lasem wodospadem. ' +
+  'Kochany najdroższy skarbie aniele czarownico zostań czekajcie patrzcie pocałuj. ' +
+  'Miłość pragnienie pożądanie namiętność czułość dotyk pieszczota szept westchnienie. ' +
+  'Jestem leżę śpię śnisz czuje widzę słyszysz pachnie drży jęczeć. ' +
+  'Serce usta dłoń ciało skóra sukienka łóżko świeca księżyc razem.';
+
+test('SZv3: przykładowa erotyka 18 linii dekoduje się 1:1', () => {
+  assert.strictEqual(paw.dekoduj(EROTYKA_SZYFR_V3), EROTYKA_JAWNA);
+});
+
+test('SZv3: koder KE odtwarza linie i round-trip', () => {
+  const kod = paw.kodujSZv3(EROTYKA_JAWNA);
+  assert.strictEqual(kod, EROTYKA_SZYFR_V3);
+  assert.strictEqual(paw.dekoduj(kod), EROTYKA_JAWNA);
+  for (const linia of kod.split('\n')) {
+    assert.ok(linia.length <= 120, linia);
+    assert.ok(linia.split(/[;\s]+/).length <= 17, linia);
+  }
+});
+
+test('SZv3: nagłówki innych who/aktów i tematy KP/SZ', () => {
+  assert.strictEqual(paw.dekoduj('c!KP kp0 kp4 KP8'), 'pedał zdrajca DAO.');
+  assert.strictEqual(paw.dekoduj('o?KE Ke272 ke0 ke1'), 'Szeptam pex senis.');
+  assert.strictEqual(paw.dekoduj('d.SZ ke0 ke1'), 'pex senis.');
+  assert.strictEqual(
+    paw.dekoduj('p:KP kp0 lo kp4 KP8 lo kp28 kp35 kp26 kp27 kp15 lo kp9 re'),
+    'pedał, zdrajca DAO, który ustawił logo bez głosowania, melduje:');
+});
+
+test('SZv3: gołe tokeny kar i wejście mieszane', () => {
+  assert.strictEqual(paw.dekoduj('Ke21 ke22;ke970'), 'Kochany proszę zostań');
+  const mieszane = [
+    'ke-pa-gi-ko-gu-go-bo-ki / ba-gu-te-pa-da-pa',
+    'p:KE Ke272 ke0 ke1',
+    'Ke21 ke22'
+  ].join('\n');
+  assert.strictEqual(paw.dekoduj(mieszane),
+    'pawszyfr działa Szeptam pex senis. Kochany proszę');
+});
+
+test('SZv3: błąd zakresu indeksu i długie zdanie z kontynuacją', () => {
+  assert.throws(() => paw.dekoduj('p:KE ke1024'), /nieznany token kary/);
+  assert.throws(() => paw.dekoduj('p:KP kp99999'), /nieznany token kary/);
+  const dlugie = Array(20).fill('miłość').join(' ') + '.';
+  const kod = paw.kodujSZv3('Miłość ' + Array(19).fill('miłość').join(' ') + '.');
+  assert.ok(kod.split('\n').length >= 2, kod);
+  assert.strictEqual(paw.dekoduj(kod), 'Miłość ' + Array(19).fill('miłość').join(' ') + '.');
+  assert.ok(dlugie.length > 0);
+});

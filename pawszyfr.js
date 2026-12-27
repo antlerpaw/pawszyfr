@@ -318,61 +318,207 @@
     return slowa.join(' ');
   }
 
-  function dekoduj(szyfr) {
+  var TOKEN_KARY = /^(kp|ke|Kp|Ke|KP|KE)(\d+)$/;
+  // Naglowek linii SZv3: <who><act><topic>, np. p:KE, c!KP, o?SZ, d.SZ.
+  var NAGLOWEK_SZYFRU_V3 = /^([cdpo])([!x?+\-~.>U@:])([A-Z]{1,3})(?:\s+(.*))?$/;
+
+  function dekodujTokenKary(token) {
+    var kara = TOKEN_KARY.exec(token);
+    if (!kara) return null;
+    var slowoKary = TOKEN_KARY_NA_SLOWO[kara[1].toLowerCase() + kara[2]];
+    if (slowoKary === undefined) {
+      throw new Error('pawszyfr: nieznany token kary: ' + token);
+    }
+    if (kara[1] === kara[1].toUpperCase()) slowoKary = slowoKary.toUpperCase();
+    else if (kara[1][0] === 'K') {
+      slowoKary = slowoKary[0].toUpperCase() + slowoKary.slice(1);
+    }
+    return slowoKary;
+  }
+
+  function dekodujTokenSylabiczny(token) {
+    var wynik = '';
+    var sylaby = token.split('-').filter(Boolean);
+    for (var s = 0; s < sylaby.length; s++) {
+      var sylaba = sylaby[s].toLowerCase();
+      if (sylaba === WIELKA) {
+        s++;
+        var znak = SYLABA_NA_ZNAK[sylaby[s]];
+        if (znak === undefined) throw new Error('pawszyfr: nieznana sylaba po mrr: ' + sylaby[s]);
+        wynik += znak.toUpperCase();
+        continue;
+      }
+      if (sylaba === UNIKOD) {
+        var hex = '';
+        s++;
+        while (s < sylaby.length && sylaby[s] !== KONIEC_UNIKODU) {
+          var cyfra = SYLABA_NA_ZNAK[sylaby[s]];
+          if (cyfra === undefined || HEX.indexOf(cyfra) === -1) {
+            throw new Error('pawszyfr: zła cyfra hex w zapisie unikodu: ' + sylaby[s]);
+          }
+          hex += cyfra;
+          s++;
+        }
+        if (s >= sylaby.length) throw new Error('pawszyfr: brak miau na końcu zapisu unikodu');
+        wynik += String.fromCodePoint(parseInt(hex, 16));
+        continue;
+      }
+      var z = SYLABA_NA_ZNAK[sylaba];
+      if (z === undefined) throw new Error('pawszyfr: nieznana sylaba: ' + sylaba);
+      wynik += z;
+    }
+    return wynik;
+  }
+
+  // Stary zapis: tokeny laczone bez spacji, spacja to /, nowa linia //.
+  function dekodujKlasycznie(szyfr) {
     var wynik = '';
     var tokeny = szyfr.split(/\s+/).filter(Boolean);
     for (var t = 0; t < tokeny.length; t++) {
       var token = tokeny[t];
       if (token === '/') { wynik += ' '; continue; }
       if (token === '//') { wynik += '\n'; continue; }
-      var kara = /^(kp|ke|Kp|Ke|KP|KE)(\d+)$/.exec(token);
-      if (kara) {
-        var slowoKary = TOKEN_KARY_NA_SLOWO[kara[1].toLowerCase() + kara[2]];
-        if (slowoKary === undefined) {
-          throw new Error('pawszyfr: nieznany token kary: ' + token);
-        }
-        if (kara[1] === kara[1].toUpperCase()) slowoKary = slowoKary.toUpperCase();
-        else if (kara[1][0] === 'K') {
-          slowoKary = slowoKary[0].toUpperCase() + slowoKary.slice(1);
-        }
-        wynik += slowoKary;
-        continue;
-      }
-      var sylaby = token.split('-').filter(Boolean);
-      for (var s = 0; s < sylaby.length; s++) {
-        var sylaba = sylaby[s].toLowerCase();
-        if (sylaba === WIELKA) {
-          s++;
-          var znak = SYLABA_NA_ZNAK[sylaby[s]];
-          if (znak === undefined) throw new Error('pawszyfr: nieznana sylaba po mrr: ' + sylaby[s]);
-          wynik += znak.toUpperCase();
-          continue;
-        }
-        if (sylaba === UNIKOD) {
-          var hex = '';
-          s++;
-          while (s < sylaby.length && sylaby[s] !== KONIEC_UNIKODU) {
-            var cyfra = SYLABA_NA_ZNAK[sylaby[s]];
-            if (cyfra === undefined || HEX.indexOf(cyfra) === -1) {
-              throw new Error('pawszyfr: zła cyfra hex w zapisie unikodu: ' + sylaby[s]);
-            }
-            hex += cyfra;
-            s++;
-          }
-          if (s >= sylaby.length) throw new Error('pawszyfr: brak miau na końcu zapisu unikodu');
-          wynik += String.fromCodePoint(parseInt(hex, 16));
-          continue;
-        }
-        var z = SYLABA_NA_ZNAK[sylaba];
-        if (z === undefined) throw new Error('pawszyfr: nieznana sylaba: ' + sylaba);
-        wynik += z;
-      }
+      var kara = dekodujTokenKary(token);
+      wynik += kara !== null ? kara : dekodujTokenSylabiczny(token);
     }
     return wynik;
   }
 
+  // Argumenty linii SZv3 / gole tokeny kar: kazdy argument to slowo,
+  // laczone spacja; interpunkcja dokleja sie do poprzedniego slowa.
+  // Argument spoza pawszyfra (np. #id, K=v, temat klauzuli) idzie doslownie.
+  function dekodujArgumenty(argumenty) {
+    var wynik = '';
+    argumenty.forEach(function (arg) {
+      if (arg === '/' || arg === '//') return;
+      var slowo = dekodujTokenKary(arg);
+      if (slowo === null) {
+        try { slowo = dekodujTokenSylabiczny(arg); }
+        catch (e) {
+          if (/^k[pe]\d+$/i.test(arg)) throw e;
+          slowo = arg;
+        }
+      }
+      if (!wynik) wynik = slowo;
+      else if (/^[.,!?:;%)\]]/.test(slowo) || /[(\[]$/.test(wynik)) wynik += slowo;
+      else wynik += ' ' + slowo;
+    });
+    return wynik;
+  }
+
+  function dekoduj(szyfr) {
+    var linie = String(szyfr).split('\n')
+      .map(function (l) { return l.trim(); })
+      .filter(Boolean);
+    var typy = linie.map(function (linia) {
+      if (NAGLOWEK_SZYFRU_V3.test(linia)) return 'szv3';
+      var tokeny = linia.split(/[;\s]+/).filter(Boolean);
+      if (tokeny.length && tokeny.every(function (t) { return TOKEN_KARY.test(t); })) {
+        return 'kary';
+      }
+      return 'klasyczny';
+    });
+    // Czysty stary zapis: zachowanie bez zmian, co do znaku.
+    if (typy.every(function (t) { return t === 'klasyczny'; })) {
+      return dekodujKlasycznie(szyfr);
+    }
+    var czesci = linie.map(function (linia, i) {
+      if (typy[i] === 'klasyczny') return dekodujKlasycznie(linia);
+      if (typy[i] === 'kary') {
+        return dekodujArgumenty(linia.split(/[;\s]+/).filter(Boolean));
+      }
+      var m = NAGLOWEK_SZYFRU_V3.exec(linia);
+      var reszta = (m[4] || '').trim();
+      // Linia konczaca sie ; to kontynuacja zdania w nastepnej linii.
+      var kontynuacja = /;$/.test(reszta);
+      var argumenty = reszta.split(/[;\s]+/).filter(Boolean);
+      var zdanie = dekodujArgumenty(argumenty);
+      if (zdanie && !kontynuacja && !/[.!?:;]$/.test(zdanie)) {
+        zdanie = zdanie.replace(/,$/, '') + '.';
+      }
+      return zdanie;
+    });
+    var wynik = '';
+    czesci.forEach(function (czesc) {
+      if (!czesc) return;
+      if (!wynik || /[\s]$/.test(wynik) || /^[.,!?:;]/.test(czesc)) wynik += czesc;
+      else wynik += ' ' + czesc;
+    });
+    return wynik;
+  }
+
+  // Koder SZv3 dla kategorii kar: linie <who><act><topic> z tokenami
+  // ke<indeks>/kp<indeks> jako argumentami, klauzula po ;, limit
+  // 16 tokenow i 120 znakow na linie. Temat wybierany z tresci:
+  // KE gdy przewazaja slowa erotyki, KP gdy przedstawiania, inaczej SZ.
+  // Slowa spoza kategorii ida zapisem sylabicznym jako argument.
+  function kodujSZv3(tekst, opcje) {
+    opcje = opcje || {};
+    var who = opcje.who || 'p';
+    var act = opcje.act || ':';
+    var zdania = [];
+    String(tekst).split('\n').forEach(function (akapit) {
+      akapit.split(/(?<=[.!?])\s+/).forEach(function (zdanie) {
+        if (zdanie.trim()) zdania.push(zdanie.trim());
+      });
+    });
+    var linie = [];
+    zdania.forEach(function (zdanie) {
+      var argumenty = [];
+      var ke = 0, kp = 0;
+      zdanie.split(/\s+/).filter(Boolean).forEach(function (wyraz) {
+        var m = /^(.+?)([.,!?:;]*)$/.exec(wyraz);
+        var rdzen = m[1], interpunkcja = m[2];
+        var token = null;
+        if (LITERA.test(rdzen[0]) &&
+            rdzen.split('').every(function (c) { return LITERA.test(c); })) {
+          var mala = rdzen.toLowerCase(), wielka = rdzen.toUpperCase();
+          var t = SLOWO_NA_TOKEN_KARY[mala];
+          if (t && (rdzen === mala || rdzen === wielka ||
+              rdzen === mala[0].toUpperCase() + mala.slice(1))) {
+            token = rdzen === wielka && rdzen !== mala ? t.toUpperCase()
+              : rdzen !== mala ? t[0].toUpperCase() + t.slice(1) : t;
+          }
+        }
+        if (token) {
+          if (/^ke/i.test(token)) ke++; else kp++;
+          argumenty.push(token);
+        } else {
+          koduj(rdzen).split(' ').forEach(function (a) {
+            if (a !== '/' && a !== '//') argumenty.push(a);
+          });
+        }
+        // Kropka koncowa zdania wraca przy dekodowaniu linii SZv3.
+        interpunkcja.replace(/\.$/, '').split('').forEach(function (znak) {
+          argumenty.push(ZNAK_NA_SYLABE[znak]);
+        });
+      });
+      var temat = opcje.temat || (ke === 0 && kp === 0 ? 'SZ' : ke >= kp ? 'KE' : 'KP');
+      var paczki = [];
+      var biezaca = [];
+      argumenty.forEach(function (arg) {
+        var proba = biezaca.concat(arg);
+        if (biezaca.length >= 16 ||
+            (who + act + temat + ' ' + proba.join(' ')).length > 118) {
+          paczki.push(biezaca); biezaca = [arg];
+        } else biezaca = proba;
+      });
+      if (biezaca.length) paczki.push(biezaca);
+      paczki.forEach(function (paczka, idx) {
+        var srodek = Math.ceil(paczka.length / 2);
+        var tresc = paczka.map(function (arg, i) {
+          return (i === srodek && paczka.length > 5 ? ';' : i ? ' ' : '') + arg;
+        }).join('');
+        linie.push(who + act + temat + ' ' + tresc +
+          (idx < paczki.length - 1 ? ';' : ''));
+      });
+    });
+    return linie.join('\n');
+  }
+
   return {
     koduj: koduj,
+    kodujSZv3: kodujSZv3,
     dekoduj: dekoduj,
     slownik: ZNAK_NA_SYLABE,
     znakiSpecjalne: { wielkaLitera: WIELKA, unikod: UNIKOD, koniecUnikodu: KONIEC_UNIKODU },
@@ -380,6 +526,6 @@
     slownikKar: SLOWO_NA_TOKEN_KARY,
     tokenyKar: TOKEN_KARY_NA_SLOWO,
     tematySZv3: { przedstawianie: 'KP', erotyka: 'KE' },
-    wersja: '1.1.0'
+    wersja: '1.2.0'
   };
 });
