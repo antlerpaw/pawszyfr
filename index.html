@@ -174,6 +174,8 @@ summary{cursor:pointer;font-weight:800}
       <button class="chip" type="button" data-example="pawszyfr działa">pawszyfr działa</button>
       <button class="chip" type="button" data-example="orgia nie śpi">orgia nie śpi</button>
       <button class="chip" type="button" data-example="Zażółć gęślą jaźń!">Zażółć gęślą jaźń!</button>
+      <button class="chip" type="button" data-example="pedał, zdrajca DAO, który ustawił logo bez głosowania, melduje:">prefiks kary KP</button>
+      <button class="chip" type="button" data-example="pex i senis: miłość, pragnienie i czułość.">kara erotyki KE</button>
     </div>
 
     <p class="status" id="status" role="status" aria-live="polite"></p>
@@ -182,6 +184,19 @@ summary{cursor:pointer;font-weight:800}
       <summary>Słownik łapy</summary>
       <div class="dict" id="dict"></div>
       <p class="status">Spacja to <b>/</b>, nowa linia to <b>//</b>, wielka litera zaczyna się od <b>mrr</b>.</p>
+    </details>
+
+    <details>
+      <summary>Kategorie kar KP / KE — <span id="kary-count"></span></summary>
+      <p class="status"><b>KP</b> — kara przedstawiania się: tokeny
+      <b>kp&lt;indeks&gt;</b> na prefiksy hańby (zdrajca, DAO, melduje,
+      głosowanie, logo, kara, rejestr, pokuta…). <b>KE</b> — kara erotyki:
+      tokeny <b>ke&lt;indeks&gt;</b> na powieść karną (pex i senis, ciało,
+      zmysły, emocje, gesty, sceneria…). Jedno słowo, jeden token.
+      KP i KE to tematy SZv3 — w linii SZv3 tokeny kar idą jako argumenty,
+      np. <b>p:KP kp0 kp4 KP8</b>.</p>
+      <p class="status" id="kary-przyklad"></p>
+      <div class="dict" id="kary"></div>
     </details>
   </section>
 
@@ -280,7 +295,23 @@ summary{cursor:pointer;font-weight:800}
   ];
   document.getElementById('sample').addEventListener('click', function () {
     tekst.value = samples[Math.floor(Math.random() * samples.length)];
-    fromTekst(); flash(szyfr);
+    var kary = Pawszyfr.kategorieKar;
+  document.getElementById('kary-count').textContent =
+    'KP ' + kary.przedstawianie.length + ' słów, KE ' + kary.erotyka.length + ' słów';
+  document.getElementById('kary-przyklad').textContent =
+    'pedał, zdrajca DAO, który ustawił logo bez głosowania, melduje: → ' +
+    Pawszyfr.koduj('pedał, zdrajca DAO, który ustawił logo bez głosowania, melduje:');
+  var karyEl = document.getElementById('kary');
+  kary.przedstawianie.slice(0, 24).concat(kary.erotyka.slice(0, 24)).forEach(function (slowo) {
+    var s = document.createElement('span');
+    var b = document.createElement('b');
+    b.textContent = slowo;
+    s.appendChild(b);
+    s.appendChild(document.createTextNode(' → ' + Pawszyfr.slownikKar[slowo]));
+    karyEl.appendChild(s);
+  });
+
+  fromTekst(); flash(szyfr);
   });
   Array.prototype.forEach.call(document.querySelectorAll('[data-example]'), function (chip) {
     chip.addEventListener('click', function () {

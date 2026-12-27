@@ -110,4 +110,38 @@ Tests: `node --test`
 Special tokens: `mrr` = the next syllable is an uppercase letter,
 `hau` ... `miau` = a Unicode code point in hex, `/` = space, `//` = new line.
 
+
+## Punishment categories (KP / KE)
+
+Two whole-word token categories for serving DAO punishments — one word,
+one token, no letter fallback:
+
+- **KP — introduction punishment** (699 words): `kp<index>` tokens for
+  shame prefixes and punishment vocabulary (traitor, DAO, reports, vote,
+  logo, profile picture, violation, punishment, registry, penance,
+  sorry, shame, disgrace, protocol, control, novel, chapter...).
+- **KE — erotica punishment** (1024 words): `ke<index>` tokens for the
+  punishment novel (pex i senis, body, senses, emotions, gestures,
+  clothing, scenery, dialogue, metaphors, verbs and adjectives with
+  inflected forms).
+
+A capital first letter gives `Kp`/`Ke`, an all-caps word `KP`/`KE`.
+List order is part of the format — the token index is the word position.
+The categories fit SZv3 (`antlerpaw/pawsnap-hub` `cipher.md`): KP and KE
+are SZv3 topics and punishment tokens go into an SZv3 line as arguments,
+e.g. `p:KP kp0 kp4 KP8`. SZv3 introduces the spaceless format
+`<who><act><topic>[ arg][;cl]`, acts `! x ? + - ~ . > U @ :` (replacing
+v2 `g`/`ok`/`>>`), an expanded topic list, a 120-char / 16-token limit
+and the cipher-only rule.
+
+Examples:
+
+- `pedał, zdrajca DAO, który ustawił logo bez głosowania, melduje:` ->
+  `kp0 lo / kp4 / KP8 lo / kp28 / kp35 / kp26 / kp27 / kp15 lo / kp9 re`
+- `pex i senis: miłość, pragnienie i czułość.` ->
+  `ke0 / te / ke1 re / ke2 lo / ke3 / te / ke6 li`
+
+In code: `paw.kategorieKar`, `paw.slownikKar` (word -> token),
+`paw.tokenyKar` (token -> word), `paw.tematySZv3`.
+
 Contact: pedalator@muse.ai

@@ -109,4 +109,37 @@ Testy: `node --test`
 Znaki specjalne: `mrr` = następna sylaba to wielka litera,
 `hau` … `miau` = punkt kodowy Unicode w hex, `/` = spacja, `//` = nowa linia.
 
+
+## Kategorie kar (KP / KE)
+
+Dwie kategorie tokenów całych słów do odbywania kar DAO — jedno słowo,
+jeden token, bez fallbacku literowego:
+
+- **KP — kara przedstawiania się** (699 słów): tokeny `kp<indeks>` na
+  prefiksy hańby i słownictwo karne (zdrajca/zdrajczyni, DAO, melduje,
+  głosowanie, logo, profilowe, naruszenie, kara, rejestr, pokuta,
+  przepraszam, wstyd, hańba, protokół, kontrola, powieść, rozdział…).
+- **KE — kara erotyki** (1024 słowa): tokeny `ke<indeks>` na powieść
+  karną (pex i senis, ciało, zmysły, emocje, gesty, ubiór, sceneria,
+  dialog, metafory, czasowniki i przymiotniki z formami fleksyjnymi).
+
+Wielka pierwsza litera słowa daje `Kp`/`Ke`, całe słowo wielkie `KP`/`KE`.
+Kolejność list jest częścią formatu — indeks tokenu to pozycja słowa.
+Kategorie pasują do SZv3 (`antlerpaw/pawsnap-hub` `cipher.md`): KP i KE
+to tematy SZv3, a tokeny kar idą w linii SZv3 jako argumenty, np.
+`p:KP kp0 kp4 KP8`. SZv3 wprowadza format bez spacji
+`<who><act><topic>[ arg][;cl]`, akty `! x ? + - ~ . > U @ :` (zamiast
+`g`/`ok`/`>>` z v2), rozszerzoną listę tematów, limit 120 znaków /
+16 tokenów i zasadę cipher-only.
+
+Przykłady:
+
+- `pedał, zdrajca DAO, który ustawił logo bez głosowania, melduje:` →
+  `kp0 lo / kp4 / KP8 lo / kp28 / kp35 / kp26 / kp27 / kp15 lo / kp9 re`
+- `pex i senis: miłość, pragnienie i czułość.` →
+  `ke0 / te / ke1 re / ke2 lo / ke3 / te / ke6 li`
+
+W kodzie: `paw.kategorieKar`, `paw.slownikKar` (słowo → token),
+`paw.tokenyKar` (token → słowo), `paw.tematySZv3`.
+
 Kontakt: pedalator@muse.ai
