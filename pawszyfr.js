@@ -733,6 +733,11 @@
           // (ox kara), koder zwraca forme sklejona.
           slowo = KTO_SZYFRU[token] + ' ' + AKTY_SZYFRU[nastepny];
           ti++;
+        } else if (/^(px|em|rem|pt|ms|fps|hz|khz|kb|mb|gb|tb|kg|km|cm|mm)$/.test(token) &&
+            /\d$/.test(wynik)) {
+          // Jednostka po liczbie, nawet oddzielona spacja (32/3 px,
+          // #1219), to jednostka doslownie, nie who+akt p+x.
+          slowo = token;
         } else if (token === 'own' && /^[A-Za-z]/.test(nastepny)) {
           // own przed rzeczownikiem to angielskie own doslownie
           // (#1104/#1106: own assets), nie fragment own = wlasny
@@ -742,7 +747,9 @@
           slowo = dekodujTokenSemantyczny(token);
         }
         if (!wynik) wynik = slowo.replace(/^, /, '');
-        else if (/^[,.;!?%)\]]/.test(slowo) || /[(\[]$/.test(wynik)) {
+        else if (/^[,.;!?%)\]]/.test(slowo) || /[(\[]$/.test(wynik) ||
+            (/^(px|em|rem|pt|ms|fps|hz|khz|kb|mb|gb|tb|kg|km|cm|mm)$/.test(slowo) &&
+             /\d$/.test(wynik))) {
           wynik += slowo;
         } else wynik += ' ' + slowo;
       }
@@ -1342,6 +1349,13 @@
           (m = /^[0-9a-f]{7,}\b/.exec(s))) {
         tokeny.push(m[0]); s = s.slice(m[0].length); continue;
       }
+      if ((m = /^\d+(?:[.,]\d+)?(?:\/\d+(?:[.,]\d+)?)?(?:px|em|rem|pt|%|ms|fps|khz|hz|kb|mb|gb|tb|kg|km|cm|mm|m|s|h)\b/i.exec(s))) {
+        // Jednostka przyklejona do liczby to jeden token doslowny:
+        // 32/3px / 16px / 60fps (#1219). Bez tego regex ulamka zjada
+        // 32/3, zostaje gole px, a dekoder czyta je jako p+x
+        // (pedal NIE) i jednostka ginie w round-tripie.
+        tokeny.push(m[0]); s = s.slice(m[0].length); continue;
+      }
       if ((m = /^\d+\/\d+(?:,\d+\/\d+)*\??/.exec(s))) {
         // testy 19/19 -> T=19/19 (arg K=v ze specyfikacji);
         // lista 0/5,0/6? zostaje jednym tokenem, przecinek i ? przyklejone
@@ -1889,6 +1903,6 @@
     tematySZv3: { przedstawianie: 'KP', erotyka: 'KE' },
     slownikSZv3: { kto: KTO_SZYFRU, akty: AKTY_SZYFRU, tematy: TEMATY_SZYFRU },
     dekodujSemantycznie: dekodujSemantycznie,
-    wersja: '1.16.7'
+    wersja: '1.16.8'
   };
 });

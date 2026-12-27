@@ -638,3 +638,25 @@ test('SZv3: etykieta sz: na poczatku linii (#1201)', () => {
   assert.strictEqual(paw.kodujSZv3('hub: cipher.html'), 'PH/cipher.html');
   assert.strictEqual(paw.dekoduj('PH/cipher.html'), 'hub: cipher.html');
 });
+
+test('SZv3: jednostka px przy liczbie nie ginie (#1219)', () => {
+  // 32/3px to siatka z jednostka, nie 32/3 + pedal NIE (p+x).
+  assert.strictEqual(paw.dekoduj('c!SZ kontr-dowod 32/3px grid'),
+    'cwel TAK: szyfr kontr-dowod 32/3px grid');
+  assert.strictEqual(
+    paw.kodujSZv3('cwel TAK: szyfr kontr-dowod 32/3px grid'),
+    'c!SZ kontr-dowod 32/3px grid');
+  // Gole px po liczbie (ze spacja) tez jest jednostka.
+  assert.strictEqual(paw.dekoduj('c!SZ 32/3 px grid'),
+    'cwel TAK: szyfr 32/3px grid');
+  // Inne jednostki przyklejone do liczby ida jednym tokenem.
+  for (const u of ['16px', '60fps', '1.5em', '100ms']) {
+    const pl = 'cwel TAK: szyfr ' + u;
+    assert.strictEqual(paw.dekoduj(paw.kodujSZv3(pl)), pl, u);
+  }
+  // CM (commit) po liczbie to nadal temat, nie jednostka cm.
+  assert.strictEqual(paw.dekoduj('c!SZ 198/406 CM'),
+    'cwel TAK: szyfr 198/406 commit');
+  // Samo px bez liczby zostaje who+akt, jak dotad.
+  assert.strictEqual(paw.dekoduj('c!SZ px'), 'cwel TAK: szyfr pedał NIE');
+});

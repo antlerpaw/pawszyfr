@@ -240,7 +240,11 @@ the line stays plain/semantic, the encoder returns `SZ:`. Since
 `szyfr: ...` back into the encoder re-compresses the topic header
 into a short report line (`SZ: ...`, likewise `pawverse:` -> `PV:`,
 `hub: file` -> `PH/file`) instead of syllabic expansion; the #1201
-round-trip stays comparable to the original, paste-back lossless.
+round-trip stays comparable to the original, paste-back lossless. Since
+1.16.8, sample #1219: a unit glued to a number (`32/3px`, `16px`,
+`60fps`, `1.5em`) is one literal token in the encoder, and a bare
+`px` after a number decodes as the unit, not who+act p+x; `CM`
+after a number still means commit.
 
 Since 1.4.0 cwel semantics: `paw i/a/s/c/l/d/b/o/w/v/p` commands
 (init/add/status/commit/log/diff/branch/checkout/show/verify/push),

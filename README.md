@@ -272,7 +272,11 @@ SZ = szyfr, reszta linii jawna/semantyczna, koder zwraca `SZ:`. Od
 `szyfr: ...` z powrotem do kodera rekompresuje nagłówek tematu do
 krótkiej linii raportu (`SZ: ...`, analogicznie `pawverse:` -> `PV:`,
 `hub: plik` -> `PH/plik`) zamiast ekspansji sylabicznej; round-trip
-#1201 porównywalny z oryginałem, paste-back bez utraty tokenów.
+#1201 porównywalny z oryginałem, paste-back bez utraty tokenów. Od
+1.16.8 próbka #1219: jednostka przyklejona do liczby (`32/3px`,
+`16px`, `60fps`, `1.5em`) to jeden token dosłowny w koderze, a gołe
+`px` po liczbie dekoduje się jako jednostka, nie who+akt p+x
+(pedał NIE); `CM` po liczbie nadal znaczy commit.
 
 W kodzie: `paw.kategorieKar`, `paw.slownikKar` (słowo → token),
 `paw.tokenyKar` (token → słowo), `paw.tematySZv3`, `paw.kodujSZv3`,
