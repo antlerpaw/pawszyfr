@@ -157,8 +157,19 @@ Od 1.4.0 semantyka cwela: komendy `paw i/a/s/c/l/d/b/o/w/v/p`
 wyjście `out .=clean +x -x` (czyste/dodane/usunięte), `-x` w klauzuli
 to „nie”, a `+T`/`-T` to dodaj/usuń temat T.
 
+Od 1.5.0 dekoder rozumie też listy who (`c/d/o TAK` = cwel, debil i
+osaka TAK), jawne `TAK?`, listy tematów (`-S3/PJ` = bez
+snake-3d/puppygirl, `.PI+PA+RB+HX` = zrobione:
+pilot+parytet+rollback+twarde wyjątki jawnie), a koder semantyczny
+`paw.kodujSemantycznie(tekst)` tłumaczy polskie zdania DAO z powrotem
+na krótką linię SZv3 (limit 120 znaków / 16 tokenów): wiadomość
+`c!MD 3/4 #985-#989;c/d/o TAK;p TAK?;-S3/PJ .PI+PA+RB+HX` po
+odkodowaniu na polski i zakodowaniu z powrotem wraca 1:1 (55 znaków).
+`paw.kodujSZv3` sam wybiera koder semantyczny dla zdań DAO.
+
 W kodzie: `paw.kategorieKar`, `paw.slownikKar` (słowo → token),
 `paw.tokenyKar` (token → słowo), `paw.tematySZv3`, `paw.kodujSZv3`,
-`paw.slownikSZv3` (kto/akty/tematy), `paw.dekodujSemantycznie`.
+`paw.slownikSZv3` (kto/akty/tematy), `paw.dekodujSemantycznie`,
+`paw.kodujSemantycznie`.
 
 Kontakt: pedalator@muse.ai

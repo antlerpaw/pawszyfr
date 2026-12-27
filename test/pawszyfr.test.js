@@ -247,3 +247,46 @@ test('SZv3 semantyka cwela: paw, out, -x, +T/-T', () => {
   assert.match(poId[962], /paw: init\/add\/status/);
   assert.match(poId[974], /paw: add\/init\/status/);
 });
+
+test('SZv3: wiadomość cwela o MD dekoduje się w pełni', () => {
+  assert.strictEqual(
+    paw.dekoduj('c!MD 3/4 #985-#989;c/d/o TAK;p TAK?;-S3/PJ .PI+PA+RB+HX'),
+    'cwel TAK: tryb 3/4 #985-#989; cwel, debil i osaka TAK; pedał TAK?; ' +
+    'bez snake-3d/puppygirl, zrobione: pilot+parytet+rollback+twarde wyjątki jawnie');
+  assert.strictEqual(paw.dekoduj('-S3/PJ'), 'bez snake-3d/puppygirl');
+  assert.strictEqual(paw.dekoduj('.PI+PA+RB+HX'),
+    'zrobione: pilot+parytet+rollback+twarde wyjątki jawnie');
+  assert.strictEqual(paw.dekoduj('c/d/o TAK'), 'cwel, debil i osaka TAK');
+  assert.strictEqual(paw.dekoduj('p TAK?'), 'pedał TAK?');
+});
+
+test('SZv3 koder PL: próbki korpusu round-trip 1:1', () => {
+  const korpus = require('./szv3-korpus.json');
+  assert.ok(korpus.probki.length >= 10);
+  for (const probka of korpus.probki) {
+    assert.strictEqual(paw.dekoduj(probka.szv3), probka.pl, probka.szv3);
+    assert.strictEqual(paw.kodujSemantycznie(probka.pl), probka.szv3, probka.pl);
+    assert.ok(probka.szv3.length <= 120, probka.szv3);
+    assert.ok(probka.szv3.split(/[;\s]+/).filter(Boolean).length <= 16,
+      probka.szv3);
+  }
+});
+
+test('SZv3 koder PL: wiadomość cwela wraca do tej samej długości', () => {
+  const oryginal = 'c!MD 3/4 #985-#989;c/d/o TAK;p TAK?;-S3/PJ .PI+PA+RB+HX';
+  const pl = paw.dekoduj(oryginal);
+  const zPowrotem = paw.kodujSZv3(pl);
+  assert.strictEqual(zPowrotem, oryginal);
+  assert.strictEqual(zPowrotem.length, oryginal.length);
+  assert.strictEqual(paw.dekoduj(zPowrotem), pl);
+  // Cały korpus cwela: PL -> SZv3 nie dłuższe niż oryginał.
+  const korpus = require('./szv3-korpus.json');
+  for (const w of korpus.wiadomosci) {
+    const zwrot = paw.kodujSemantycznie(paw.dekoduj(w.body));
+    assert.ok(zwrot.length <= w.body.length,
+      '#' + w.id + ' ' + zwrot.length + ' > ' + w.body.length);
+    for (const linia of zwrot.split('\n')) {
+      assert.ok(linia.length <= 120, linia);
+    }
+  }
+});

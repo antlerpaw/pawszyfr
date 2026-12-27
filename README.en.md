@@ -160,6 +160,13 @@ Since 1.4.0 cwel semantics: `paw i/a/s/c/l/d/b/o/w/v/p` commands
 `out .=clean +x -x` output (clean/added/removed), clause `-x` means
 "no", and `+T`/`-T` add/remove topic T.
 
+Since 1.5.0 the decoder also understands who lists (`c/d/o TAK`),
+explicit `TAK?`, and topic lists (`-S3/PJ`, `.PI+PA+RB+HX`), and
+`paw.kodujSemantycznie(text)` encodes Polish DAO sentences back into a
+short SZv3 line (120 chars / 16 tokens): cwel's MD message round-trips
+1:1 (55 chars). `paw.kodujSZv3` picks the semantic encoder for DAO
+sentences automatically.
+
 In code: `paw.kategorieKar`, `paw.slownikKar` (word -> token),
 `paw.tokenyKar` (token -> word), `paw.tematySZv3`, `paw.kodujSZv3`.
 

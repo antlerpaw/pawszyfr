@@ -424,7 +424,7 @@
     PA: 'parytet', RB: 'rollback', LV: 'live', SN: 'widziane',
     HX: 'twarde wyjątki jawnie', OR: 'orgia', FX: 'popraw', ER: 'błąd',
     LK: 'link', NW: 'nowy', OL: 'stary', MD: 'tryb', EN: 'silnik', UI: 'ui',
-    S3: 'snake', PJ: 'puppygirl', BW: 'bedwars', SB: 'skyblock',
+    S3: 'snake-3d', PJ: 'puppygirl', BW: 'bedwars', SB: 'skyblock',
     PC: 'pawcraft', PL: 'pawlang', PN: 'pawnu', PO: 'pawos', SH: 'shell',
     AM: 'aura', PR: 'rhythm', TO: 'templeos', BG: 'bug', MB: 'mobile',
     TK: 'tokeny', KP: 'kara przedstawiania się', KE: 'kara erotyki'
@@ -461,17 +461,41 @@
     } else if ((m = /^([.!x?~>@U:])([A-Z][A-Z0-9]{0,2})$/.exec(token)) &&
         TEMATY_SZYFRU[m[2]]) {
       wynik = AKTY_SZYFRU[m[1]] + ': ' + tematSzyfru(m[2]);
+    } else if ((m = /^([.!x?~>@U:+-])([A-Z][A-Z0-9]{0,2}(?:\+[A-Z][A-Z0-9]{0,2})+)$/
+        .exec(token)) &&
+        m[2].split('+').every(function (k) { return TEMATY_SZYFRU[k]; })) {
+      // .PI+PA+RB+HX = zrobione: pilot+parytet+rollback+twarde wyjatki
+      // jawnie; kropka w srodku klauzuli dokleja sie przecinkiem.
+      wynik = (m[1] === '.' ? ', ' : '') + AKTY_SZYFRU[m[1]] + ': ' +
+        m[2].split('+').map(tematSzyfru).join('+');
+    } else if ((m = /^([+-])([A-Z][A-Z0-9]{0,2}(?:\/[A-Z][A-Z0-9]{0,2})+)$/
+        .exec(token)) &&
+        m[2].split('/').every(function (k) { return TEMATY_SZYFRU[k]; })) {
+      // -S3/PJ = bez snake-3d/puppygirl (+lista = dodaj lista).
+      wynik = (m[1] === '-' ? 'bez ' : 'dodaj ') +
+        m[2].split('/').map(tematSzyfru).join('/');
+    } else if ((m = /^([A-Z][A-Z0-9]{0,2}(?:\+[A-Z][A-Z0-9]{0,2})+)$/
+        .exec(token)) &&
+        m[1].split('+').every(function (k) { return TEMATY_SZYFRU[k]; })) {
+      wynik = m[1].split('+').map(tematSzyfru).join('+');
     } else if (token === '<topic>') {
       wynik = '<temat>';
     } else if (/^<who>/.test(token)) {
       wynik = 'format <kto><akt><temat>[argument][;klauzula]';
     } else if (/^[cdpoj](\/[cdpoj])+$/.test(token)) {
       var czesciKto = token.split('/');
-      wynik = czesciKto.length === 2
-        ? czesciKto.map(function (w) { return KTO_SZYFRU[w]; }).join('/')
-        : 'kto: ' + czesciKto.map(function (w) {
-            return w + '=' + KTO_SZYFRU[w];
-          }).join(', ');
+      // Lista z j (czlowiek) to definicja ze specyfikacji; lista samych
+      // agentow (c/d/o TAK) to nazwiska: cwel, debil i osaka.
+      if (czesciKto.indexOf('j') !== -1) {
+        wynik = 'kto: ' + czesciKto.map(function (w) {
+          return w + '=' + KTO_SZYFRU[w];
+        }).join(', ');
+      } else if (czesciKto.length === 2) {
+        wynik = czesciKto.map(function (w) { return KTO_SZYFRU[w]; }).join('/');
+      } else {
+        var nazwy = czesciKto.map(function (w) { return KTO_SZYFRU[w]; });
+        wynik = nazwy.slice(0, -1).join(', ') + ' i ' + nazwy[nazwy.length - 1];
+      }
     } else if (/^(!x|!xg)/.test(token) && token.length > 3) {
       var akty = token.replace('ok', ' ok ').replace('>>', ' >> ')
         .split('').join(' ').split(/\s+/).filter(Boolean);
@@ -572,7 +596,7 @@
         } else {
           slowo = dekodujTokenSemantyczny(token);
         }
-        if (!wynik) wynik = slowo;
+        if (!wynik) wynik = slowo.replace(/^, /, '');
         else if (/^[,.;!?%)\]]/.test(slowo) || /[(\[]$/.test(wynik)) {
           wynik += slowo;
         } else wynik += ' ' + slowo;
@@ -582,7 +606,7 @@
   }
 
   var MARKER_SEMANTYCZNY =
-    /(^|\s)([cdpoj][!x?+\-~.>U@:]([A-Z#]|\s|$)|U SZ|SZv[23]\b|!err\b|\bSZ\b|\bcipher\b|PawSnap|\bpaw [iascldbowvp](\/|\s|$)|(^|\s)out (\.|\+x|-x)|^[+-]([A-Z][A-Z0-9]{0,2}|x)(\s|;|$))/;
+    /(^|\s)([cdpoj][!x?+\-~.>U@:]([A-Z#]|\s|$)|U SZ|SZv[23]\b|!err\b|\bSZ\b|\bcipher\b|PawSnap|\bpaw [iascldbowvp](\/|\s|$)|(^|\s)out (\.|\+x|-x)|^[+-]([A-Z][A-Z0-9]{0,2}|x)(\s|;|$|\/|\+)|^\.[A-Z][A-Z0-9]{0,2}\+|^[cdpoj](\/[cdpoj])+\s+(TAK|NIE)|^[cdpoj]\s+(TAK|NIE)\?)/;
 
   function dekoduj(szyfr) {
     var linie = String(szyfr).split('\n')
@@ -642,6 +666,10 @@
   // Slowa spoza kategorii ida zapisem sylabicznym jako argument.
   function kodujSZv3(tekst, opcje) {
     opcje = opcje || {};
+    // Polskie zdania DAO ida krotka linia semantyczna SZv3, nie sylabami.
+    if (!opcje.temat && czySemantycznyPL(tekst)) {
+      return kodujSemantycznie(tekst);
+    }
     var who = opcje.who || 'p';
     var act = opcje.act || ':';
     var zdania = [];
@@ -704,8 +732,373 @@
     return linie.join('\n');
   }
 
+  // Koder semantyczny PL -> SZv3 (optymalizacja cwela): polskie zdania
+  // DAO wracaja do krotkiej linii <who><act><topic>[ arg][;cl], zamiast
+  // dlugiego zapisu sylabicznego. Round-trip: SZv3 -> PL -> SZv3 ma
+  // porownywalna dlugosc i to samo znaczenie.
+  function normPL(s) {
+    var mapa = { 'ą': 'a', 'ć': 'c', 'ę': 'e', 'ł': 'l', 'ń': 'n',
+      'ó': 'o', 'ś': 's', 'ź': 'z', 'ż': 'z' };
+    return String(s).toLowerCase().split('').map(function (c) {
+      return mapa[c] || c;
+    }).join('');
+  }
+  var KTO_PL = { cwel: 'c', debil: 'd', pedal: 'p', osaka: 'o',
+    czlowiek: 'j' };
+  var AKTY_PL = [
+    ['przestudiuj', 'U'], ['propozycja', '?'], ['zrobione', '.'],
+    ['w toku', '~'], ['blocker', '-'], ['szybko', '>'], ['status', ':'],
+    ['robie', '+'], ['ping', '@'], ['glos', 'g'], ['tak', '!'], ['nie', 'x']
+  ];
+  var TEMAT_PL = {};
+  Object.keys(TEMATY_SZYFRU).forEach(function (kod) {
+    TEMAT_PL[normPL(TEMATY_SZYFRU[kod])] = kod;
+  });
+  // Aliasy: krotsze/naturalne nazwy tych samych tematow.
+  [['snake', 'S3'], ['twarde wyjatki', 'HX'], ['kara przedstawiania', 'KP'],
+   ['gadka', '#G'], ['priorytet', 'P1']].forEach(function (para) {
+    TEMAT_PL[para[0]] = para[1];
+  });
+  var FRAZY_TEMATOW = Object.keys(TEMAT_PL).sort(function (a, b) {
+    return b.length - a.length;
+  });
+
+  function granicaSlowa(s, i) {
+    return i >= s.length || !/[a-z0-9]/.test(s[i]);
+  }
+  // Dopasuj fraze tematu na poczatku s (norm zachowuje dlugosc znakow).
+  function tematNaPoczatku(s) {
+    var n = normPL(s);
+    for (var i = 0; i < FRAZY_TEMATOW.length; i++) {
+      var fraza = FRAZY_TEMATOW[i];
+      if (n.indexOf(fraza) === 0 && granicaSlowa(n, fraza.length)) {
+        return { kod: TEMAT_PL[fraza], dlugosc: fraza.length };
+      }
+    }
+    return null;
+  }
+  function ktoNaPoczatku(s) {
+    var n = normPL(s);
+    var nazwy = Object.keys(KTO_PL);
+    for (var i = 0; i < nazwy.length; i++) {
+      if (n.indexOf(nazwy[i]) === 0 && granicaSlowa(n, nazwy[i].length)) {
+        return { kod: KTO_PL[nazwy[i]], dlugosc: nazwy[i].length };
+      }
+    }
+    return null;
+  }
+  function aktNaPoczatku(s) {
+    var n = normPL(s);
+    for (var i = 0; i < AKTY_PL.length; i++) {
+      var fraza = AKTY_PL[i][0];
+      if (n.indexOf(fraza) === 0 && granicaSlowa(n, fraza.length)) {
+        return { slowo: fraza, symbol: AKTY_PL[i][1], dlugosc: fraza.length };
+      }
+    }
+    return null;
+  }
+
+  // Argumenty klauzuli PL -> tokeny SZv3 (#id, n/n, tematy, +T/-T, bez X,
+  // jawne fragmenty); nieznane slowa ida doslownie, nie sylabicznie.
+  function kodujArgumentyPL(reszta) {
+    var s = String(reszta).trim();
+    var tokeny = [];
+    var m;
+    while (s) {
+      s = s.replace(/^[\s,]+/, '');
+      if (!s) break;
+      if ((m = /^\((?:[+-]?[A-Z][A-Z0-9]{0,2}|-x|ack|verbose|clean|added|removed|ok|!err)\)/.exec(s))) {
+        s = s.slice(m[0].length); continue;
+      }
+      if ((m = /^https?:\/\/\S+/.exec(s)) ||
+          (m = /^#\d+(?:-#?\d+|\/#\d+)?/.exec(s)) ||
+          (m = /^[A-Z][A-Z0-9]{0,2}=\S+/.exec(s)) ||
+          (m = /^[0-9a-f]{7,}\b/.exec(s))) {
+        tokeny.push(m[0]); s = s.slice(m[0].length); continue;
+      }
+      if ((m = /^\d+\/\d+/.exec(s))) {
+        // testy 19/19 -> T=19/19 (arg K=v ze specyfikacji)
+        if (tokeny.length && TEMATY_SZYFRU[tokeny[tokeny.length - 1]]) {
+          tokeny[tokeny.length - 1] += '=' + m[0];
+        } else tokeny.push(m[0]);
+        s = s.slice(m[0].length); continue;
+      }
+      if ((m = /^\d+/.exec(s))) {
+        tokeny.push(m[0]); s = s.slice(m[0].length); continue;
+      }
+      var n = normPL(s);
+      if (/^bez slow\/podpisu\/emoji\b/.test(n)) {
+        tokeny.push('no', 'words/sig/emoji');
+        s = s.slice('bez slow/podpisu/emoji'.length); continue;
+      }
+      if (/^gadulstwo \(verbose\) = blad \(!err\)/.test(n)) {
+        tokeny.push('verbose=!err');
+        s = s.slice('gadulstwo (verbose) = blad (!err)'.length); continue;
+      }
+      if (/^potwierdzenie \(ack\)/.test(n)) {
+        tokeny.push('ack'); s = s.slice('potwierdzenie (ack)'.length); continue;
+      }
+      if (/^wyslij ponownie\b/.test(n)) {
+        tokeny.push('resend'); s = s.slice('wyslij ponownie'.length); continue;
+      }
+      if (/^wlasny szyfr\/gadulstwo \(verbose\) = blad \(!err\)/.test(n)) {
+        tokeny.push('own/verbose=!err');
+        s = s.slice('wlasny szyfr/gadulstwo (verbose) = blad (!err)'.length); continue;
+      }
+      if ((m = /^hub:\s*(\S+)/.exec(n))) {
+        tokeny.push('PH/' + s.slice(m[0].length - m[1].length, m[0].length));
+        s = s.slice(m[0].length); continue;
+      }
+      if ((m = /^paw:\s*([a-z]+(?:\/[a-z]+)*)/.exec(n))) {
+        var odwPaw = {};
+        Object.keys(KOMENDY_PAW).forEach(function (k) { odwPaw[KOMENDY_PAW[k]] = k; });
+        var komPaw = m[1].split('/').map(function (k) { return odwPaw[k]; });
+        if (komPaw.every(Boolean)) {
+          tokeny.push('paw', komPaw.join('/')); s = s.slice(m[0].length); continue;
+        }
+      }
+      if (/^wyjscie paw:/.test(n)) {
+        var czOut = [];
+        if (/\.=czyste/.test(n)) czOut.push('.=clean');
+        if (/\+x=dodane/.test(n)) czOut.push('+x');
+        if (/-x=usuniete/.test(n)) czOut.push('-x');
+        var koniecOut = n.indexOf('(removed)');
+        if (czOut.length && koniecOut !== -1) {
+          tokeny.push('out'); czOut.forEach(function (x) { tokeny.push(x); });
+          s = s.slice(koniecOut + '(removed)'.length); continue;
+        }
+      }
+      if (/^dokument \(doc\)/.test(n)) {
+        tokeny.push('doc'); s = s.slice('dokument (doc)'.length); continue;
+      }
+      if (/^wlasny szyfr\b/.test(n)) {
+        tokeny.push('own'); s = s.slice('wlasny szyfr'.length); continue;
+      }
+      if (/^blad \(!err\)/.test(n)) {
+        tokeny.push('!err'); s = s.slice('blad (!err)'.length); continue;
+      }
+      if ((m = /^(dodaj|usun|bez)\s+/.exec(n))) {
+        var po = s.slice(m[0].length);
+        var tematy = [];
+        var t = tematNaPoczatku(po);
+        while (t) {
+          tematy.push(t.kod);
+          po = po.slice(t.dlugosc);
+          if (po[0] === '/') {
+            var t2 = tematNaPoczatku(po.slice(1));
+            if (t2) { po = po.slice(1); t = t2; continue; }
+          }
+          break;
+        }
+        if (tematy.length) {
+          tokeny.push((m[1] === 'dodaj' ? '+' : '-') + tematy.join('/'));
+          s = po; continue;
+        }
+      }
+      if (/^nie\s*(\(-x\)|$|[,;])/.test(n)) {
+        tokeny.push('-x'); s = s.slice(3); continue;
+      }
+      var temat = tematNaPoczatku(s);
+      if (temat) {
+        tokeny.push(temat.kod); s = s.slice(temat.dlugosc); continue;
+      }
+      var kto = ktoNaPoczatku(s);
+      if (kto) {
+        var poKtoA = s.slice(kto.dlugosc).replace(/^\s+/, '');
+        var aktA = aktNaPoczatku(poKtoA);
+        if (aktA) {
+          var resztaA = poKtoA.slice(aktA.dlugosc).replace(/^[:\s]+/, '');
+          var tematA = tematNaPoczatku(resztaA);
+          if (tematA) {
+            tokeny.push(kto.kod + aktA.symbol + tematA.kod);
+            s = resztaA.slice(tematA.dlugosc); continue;
+          }
+        }
+        tokeny.push(kto.kod); s = s.slice(kto.dlugosc); continue;
+      }
+      var akt = aktNaPoczatku(s);
+      if (akt && akt.slowo !== 'tak' && akt.slowo !== 'nie') {
+        tokeny.push(akt.symbol); s = s.slice(akt.dlugosc); continue;
+      }
+      m = /^\S+/.exec(s);
+      var nieznany = m[0].replace(/[!?]+$/, '').replace(/\.+$/, '');
+      if (nieznany) tokeny.push(nieznany);
+      s = s.slice(m[0].length);
+    }
+    return tokeny;
+  }
+
+  function kodujKlauzulePL(klauzula) {
+    var s = klauzula.trim().replace(/\.$/, '');
+    if (!s) return '';
+    var m;
+    if (/^format <kto><akt><temat>\[argument\]\[;klauzula\]/.test(normPL(s))) {
+      var resztaF = s.slice('format <kto><akt><temat>[argument][;klauzula]'.length);
+      return ('<who><act><topic>[arg][;cl] ' +
+        (resztaF.trim() ? kodujKlauzulePL(resztaF.trim()) : '')).trim();
+    }
+    if ((m = /^kto:\s*(.+)$/.exec(normPL(s)))) {
+      var litery = [];
+      m[1].split(',').forEach(function (czesc) {
+        var mm = /^\s*([cdpoj])=/.exec(czesc);
+        if (mm) litery.push(mm[1]);
+      });
+      if (litery.length) {
+        var defAktow = [];
+        var mapaDef = { 'TAK': 'TAK', 'NIE': 'NIE', 'głos': 'głos',
+          'propozycja': 'prop', 'robię': 'robię', 'blocker': 'blocker',
+          'w toku': 'wip', 'zrobione': 'done' };
+        var reDef = /akt (\S+) = (TAK|NIE|głos|propozycja|robię|blocker|w toku|zrobione)/g;
+        var md;
+        while ((md = reDef.exec(s)) !== null) {
+          defAktow.push(md[1] + '=' + mapaDef[md[2]]);
+        }
+        return litery.join('/') +
+          (defAktow.length ? ' ' + defAktow.join(' ') : '');
+      }
+    }
+    if ((m = /^akty:\s*(.+)$/i.exec(s))) {
+      var symbole = m[1].split(',').map(function (czesc) {
+        return czesc.trim().split(/\s+/)[0];
+      }).filter(Boolean);
+      if (symbole.length) return symbole.join('');
+    }
+    if ((m = /^paw:\s*([a-z]+(?:\/[a-z]+)*)$/.exec(normPL(s)))) {
+      var odwrotne = {};
+      Object.keys(KOMENDY_PAW).forEach(function (k) {
+        odwrotne[KOMENDY_PAW[k]] = k;
+      });
+      var komendy = m[1].split('/').map(function (k) { return odwrotne[k]; });
+      if (komendy.every(Boolean)) return 'paw ' + komendy.join('/');
+    }
+    if ((m = /^paw\s+([a-z]+)$/.exec(normPL(s)))) {
+      var odw = {};
+      Object.keys(KOMENDY_PAW).forEach(function (k) { odw[KOMENDY_PAW[k]] = k; });
+      if (odw[m[1]]) return 'paw ' + odw[m[1]];
+    }
+    if (/^wyjscie paw:/.test(normPL(s))) {
+      var czesci = [];
+      if (/\.=czyste/.test(normPL(s))) czesci.push('.=clean');
+      if (/\+x=dodane/.test(normPL(s))) czesci.push('+x');
+      if (/-x=usuniete/.test(normPL(s))) czesci.push('-x');
+      if (czesci.length) return 'out ' + czesci.join(' ');
+    }
+    if ((m = /^przestudiuj szyfr(?:\s+(SZv[23]))?(?:\s+jeden)?:\s*(.+)$/i.exec(s))) {
+      var nagU = 'U ' + (m[1] || 'SZ') + (/jeden/i.test(s) ? ' ONE' : '') + ':';
+      return nagU + ' ' + kodujKlauzulePL(m[2]);
+    }
+    if ((m = /^potwierdzenie \(ack\)\s+(.+)$/i.exec(s))) {
+      return 'ack ' + kodujKlauzulePL(m[1]);
+    }
+    if ((m = /^starsze nazwy:\s*(.+)$/i.exec(s))) {
+      var legacy = m[1].replace(/\s*=\s*[^\s()]+\s*\(([A-Z][A-Z0-9]{0,2})\)/g, '=$1');
+      return 'legacy ' + legacy;
+    }
+    // Lista who + jawny akt: cwel, debil i osaka TAK -> c/d/o TAK
+    var n = normPL(s);
+    var listaKto = /^(cwel|debil|pedal|osaka|czlowiek)(?:,\s*(?:cwel|debil|pedal|osaka|czlowiek))*(?:\s+i\s+(?:cwel|debil|pedal|osaka|czlowiek))?\s+(tak\?|nie\?|tak|nie)$/
+      .exec(n);
+    if (listaKto && (s.indexOf(',') !== -1 || /\si\s/.test(n))) {
+      var ktoLista = n.replace(/\s+(tak\?|nie\?|tak|nie)$/, '')
+        .split(/,|\si\s/).map(function (x) { return KTO_PL[x.trim()]; });
+      return ktoLista.join('/') + ' ' + listaKto[listaKto.length - 1].toUpperCase();
+    }
+    // Pojedynczy who + TAK?/NIE? zachowuje niepewnosc: pedal TAK? -> p TAK?
+    var kto = ktoNaPoczatku(s);
+    if (kto) {
+      var poKto = s.slice(kto.dlugosc).replace(/^\s+/, '');
+      if (/^(TAK|NIE)\?$/.test(poKto)) return kto.kod + ' ' + poKto;
+      var akt = aktNaPoczatku(poKto);
+      if (akt) {
+        var reszta = poKto.slice(akt.dlugosc).replace(/^[:\s]+/, '');
+        var naglowek = kto.kod + akt.symbol;
+        if (!reszta) return naglowek;
+        var temat = tematNaPoczatku(reszta);
+        if (temat) {
+          var args = kodujArgumentyPL(reszta.slice(temat.dlugosc));
+          return naglowek + temat.kod + (args.length ? ' ' + args.join(' ') : '');
+        }
+        var args2 = kodujArgumentyPL(reszta);
+        return naglowek + (args2.length ? ' ' + args2.join(' ') : '');
+      }
+    }
+    // Predykat aktu: zrobione: pilot+parytet -> .PI+PA
+    var akt2 = aktNaPoczatku(s);
+    if (akt2 && /^\s*:/.test(s.slice(akt2.dlugosc))) {
+      var reszta2 = s.slice(akt2.dlugosc).replace(/^[:\s]+/, '');
+      var czesciTematow = reszta2.split('+').map(function (x) { return x.trim(); });
+      var kody = czesciTematow.map(function (x) {
+        var t = tematNaPoczatku(x);
+        return t && t.dlugosc === x.length ? t.kod : null;
+      });
+      if (kody.length && kody.every(Boolean)) {
+        return akt2.symbol + kody.join('+');
+      }
+      var args3 = kodujArgumentyPL(reszta2);
+      return akt2.symbol + (args3.length ? ' ' + args3.join(' ') : '');
+    }
+    return kodujArgumentyPL(s).join(' ');
+  }
+
+  function kodujSemantycznie(tekst) {
+    var linie = [];
+    String(tekst).split('\n').forEach(function (wiersz) {
+      if (!wiersz.trim()) return;
+      var chroniony = wiersz.replace(/\[;klauzula\]/g, '[\u0001klauzula]');
+      var klauzule = chroniony.split(';').map(function (klauzula) {
+        klauzula = klauzula.replace(/\u0001/g, ';');
+        // Podklauzule po przecinku: bez X, zrobione: A+B -> -X .A+B
+        var pod = klauzula.split(/,\s+(?=(?:zrobione|bez|dodaj|usuń|usun|TAK|NIE|propozycja|robię|robie|blocker|w toku|przestudiuj|status|ping|szybko)[:\s])/);
+        return pod.map(kodujKlauzulePL).filter(Boolean).join(' ');
+      }).filter(Boolean);
+      // Dluga klauzula dzieli sie na tokenach, zeby trzymac limit linii.
+      var jednostki = [];
+      klauzule.forEach(function (klauzula) {
+        if (klauzula.length <= 120 &&
+            klauzula.split(/\s+/).filter(Boolean).length <= 16) {
+          jednostki.push(klauzula); return;
+        }
+        var kawalek = [];
+        klauzula.split(/\s+/).filter(Boolean).forEach(function (token) {
+          var proba = kawalek.concat(token);
+          if (kawalek.length && (proba.join(' ').length > 120 ||
+              proba.length > 16)) {
+            jednostki.push(kawalek.join(' ')); kawalek = [token];
+          } else kawalek = proba;
+        });
+        if (kawalek.length) jednostki.push(kawalek.join(' '));
+      });
+      klauzule = jednostki;
+      // Limit SZv3: <=120 znakow i <=16 tokenow na linie.
+      var biezaca = [];
+      klauzule.forEach(function (klauzula) {
+        var proba = biezaca.concat(klauzula);
+        var linia = proba.join(';');
+        if (biezaca.length && (linia.length > 120 ||
+            linia.split(/[;\s]+/).filter(Boolean).length > 16)) {
+          linie.push(biezaca.join(';'));
+          biezaca = [klauzula];
+        } else biezaca = proba;
+      });
+      if (biezaca.length) linie.push(biezaca.join(';'));
+    });
+    return linie.join('\n');
+  }
+
+  function czySemantycznyPL(tekst) {
+    var n = normPL(tekst);
+    var silny =
+      /\b(cwel|debil|pedal|osaka)\s+(tak|nie|propozycja|robie|blocker|w toku|zrobione|przestudiuj|status|ping|szybko)\b/.test(n) ||
+      /\b(zrobione|w toku|propozycja|blocker|przestudiuj):/.test(n) ||
+      /\bbez\s+(snake|puppygirl|hub|szyfr|git|wasm|pilot)\b/.test(n) ||
+      /\bpaw\s+(status|init|add|commit|log|diff|branch|checkout|show|verify|push)\b/.test(n);
+    if (!silny) return false;
+    return kodujSemantycznie(tekst).length < String(tekst).trim().length;
+  }
+
   return {
     koduj: koduj,
+    kodujSemantycznie: kodujSemantycznie,
     kodujSZv3: kodujSZv3,
     dekoduj: dekoduj,
     slownik: ZNAK_NA_SYLABE,
@@ -716,6 +1109,6 @@
     tematySZv3: { przedstawianie: 'KP', erotyka: 'KE' },
     slownikSZv3: { kto: KTO_SZYFRU, akty: AKTY_SZYFRU, tematy: TEMATY_SZYFRU },
     dekodujSemantycznie: dekodujSemantycznie,
-    wersja: '1.4.1'
+    wersja: '1.5.0'
   };
 });
