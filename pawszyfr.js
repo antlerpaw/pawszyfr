@@ -406,16 +406,168 @@
     return wynik;
   }
 
+
+  // SZv3 semantyczne (spec: antlerpaw/pawsnap-hub cipher.md c750982):
+  // linie <who><act><topic>[ arg][;cl] dekoduja sie na czytelny polski.
+  // Tematy KE/KP z tokenami kar ida stara sciezka (erotyka/przedstawianie).
+  var KTO_SZYFRU = { c: 'cwel', d: 'debil', p: 'pedał', o: 'osaka', j: 'człowiek' };
+  var AKTY_SZYFRU = {
+    '!': 'TAK', 'x': 'NIE', '?': 'propozycja', '+': 'robię', '-': 'blocker',
+    '~': 'w toku', '.': 'zrobione', '>': 'szybko', 'U': 'przestudiuj',
+    '@': 'ping', ':': 'status', 'g': 'głos', 'ok': 'zrobione', '>>': 'szybko'
+  };
+  var TEMATY_SZYFRU = {
+    PS: 'pawsnap', PH: 'hub', SZ: 'szyfr', GT: 'git', GH: 'github',
+    MG: 'migracja', K: 'konto', PU: 'push', CM: 'commit', RM: 'readme',
+    T: 'testy', DAO: 'dao', '#G': '#gadka', VPS: 'vps', P1: 'priorytet 1',
+    DM: 'dm', X: 'twitter', FD: 'fedi', WS: 'wasm', PI: 'pilot',
+    PA: 'parytet', RB: 'rollback', LV: 'live', SN: 'widziane',
+    HX: 'twarde wyjątki jawnie', OR: 'orgia', FX: 'popraw', ER: 'błąd',
+    LK: 'link', NW: 'nowy', OL: 'stary', MD: 'tryb', EN: 'silnik', UI: 'ui',
+    S3: 'snake', PJ: 'puppygirl', BW: 'bedwars', SB: 'skyblock',
+    PC: 'pawcraft', PL: 'pawlang', PN: 'pawnu', PO: 'pawos', SH: 'shell',
+    AM: 'aura', PR: 'rhythm', TO: 'templeos', BG: 'bug', MB: 'mobile',
+    TK: 'tokeny', KP: 'kara przedstawiania się', KE: 'kara erotyki'
+  };
+  var FRAGMENTY_SZYFRU = {
+    no: 'bez', words: 'słów', sig: 'podpisu', emoji: 'emoji',
+    verbose: 'gadulstwo (verbose)', own: 'własny szyfr',
+    resend: 'wyślij ponownie', ack: 'potwierdzenie (ack)',
+    legacy: 'starsze nazwy:', ONE: 'jeden', clean: 'czyste',
+    out: 'wyjście (out)', doc: 'dokument (doc)', hub: 'hub',
+    cipher: 'szyfr', ok: 'zrobione (ok)', err: 'błąd',
+    study: 'przestudiuj', fast: 'szybko', done: 'zrobione',
+    wip: 'w toku', prop: 'propozycja'
+  };
+  var NAGLOWEK_SEMANTYCZNY =
+    /^([cdpoj])(!|x|\?|\+|-|~|\.|>|U|@|:)([A-Z][A-Z0-9]{0,2}|#G|T|K|X)?$/;
+
+  function tematSzyfru(kod) { return TEMATY_SZYFRU[kod] || kod; }
+
+  function dekodujTokenSemantyczny(token) {
+    var sufiks = '';
+    var m = /^!x/.test(token) ? null : /^(.*?)(!!!!|[,.;:])$/.exec(token);
+    if (m && m[1]) { token = m[1]; sufiks = m[2]; }
+    var wynik = null;
+    var kara = null;
+    try { kara = dekodujTokenKary(token); } catch (e) { kara = null; }
+    if (kara !== null) wynik = kara;
+    else if (token === '!err') wynik = 'błąd (!err)';
+    else if ((m = /^(.+)=!err$/.exec(token))) {
+      wynik = dekodujTokenSemantyczny(m[1]) + ' = błąd (!err)';
+    } else if ((m = /^([a-ząćęłńóśźż]+)=([A-Z][A-Z0-9]{0,2})$/.exec(token)) &&
+        TEMATY_SZYFRU[m[2]]) {
+      wynik = m[1] + ' = ' + tematSzyfru(m[2]) + ' (' + m[2] + ')';
+    } else if ((m = /^([.!x?~>@U:])([A-Z][A-Z0-9]{0,2})$/.exec(token)) &&
+        TEMATY_SZYFRU[m[2]]) {
+      wynik = AKTY_SZYFRU[m[1]] + ': ' + tematSzyfru(m[2]);
+    } else if (token === '<topic>') {
+      wynik = '<temat>';
+    } else if (/^<who>/.test(token)) {
+      wynik = 'format <kto><akt><temat>[argument][;klauzula]';
+    } else if (/^[cdpoj](\/[cdpoj])+$/.test(token)) {
+      var czesciKto = token.split('/');
+      wynik = czesciKto.length === 2
+        ? czesciKto.map(function (w) { return KTO_SZYFRU[w]; }).join('/')
+        : 'kto: ' + czesciKto.map(function (w) {
+            return w + '=' + KTO_SZYFRU[w];
+          }).join(', ');
+    } else if (/^(!x|!xg)/.test(token) && token.length > 3) {
+      var akty = token.replace('ok', ' ok ').replace('>>', ' >> ')
+        .split('').join(' ').split(/\s+/).filter(Boolean);
+      // scal z powrotem ok i >>
+      var lista = [], i;
+      for (i = 0; i < token.length; i++) {
+        if (token.slice(i, i + 2) === 'ok' || token.slice(i, i + 2) === '>>') {
+          lista.push(token.slice(i, i + 2)); i++;
+        } else lista.push(token[i]);
+      }
+      wynik = 'akty: ' + lista.map(function (a) {
+        return a + ' ' + (AKTY_SZYFRU[a] || a);
+      }).join(', ');
+    } else if ((m = /^(!|x|g|\?|\+|-|~|ok)=(.+)$/.exec(token))) {
+      wynik = 'akt ' + m[1] + ' = ' +
+        (FRAGMENTY_SZYFRU[m[2]] || AKTY_SZYFRU[m[1]] || m[2]);
+    } else if ((m = /^([cdpoj])([!x?+\-~.>U@:])([A-Z][A-Z0-9]{0,2})U$/.exec(token)) &&
+        TEMATY_SZYFRU[m[3]]) {
+      wynik = KTO_SZYFRU[m[1]] + ' ' + AKTY_SZYFRU[m[2]] + ': ' +
+        tematSzyfru(m[3]) + ', przestudiuj';
+    } else if ((m = NAGLOWEK_SEMANTYCZNY.exec(token)) &&
+        (m[3] === undefined || TEMATY_SZYFRU[m[3]])) {
+      wynik = KTO_SZYFRU[m[1]] + ' ' + AKTY_SZYFRU[m[2]] +
+        (m[3] ? ': ' + tematSzyfru(m[3]) : '');
+    } else if ((m = /^([cdpoj])$/.exec(token))) {
+      wynik = KTO_SZYFRU[m[1]];
+    } else if ((m = /^([+-])([A-Z][A-Z0-9]{0,2}|#G|x)$/.exec(token)) &&
+        (m[2] === 'x' || TEMATY_SZYFRU[m[2]])) {
+      wynik = m[2] === 'x' ? (m[1] === '-' ? 'bez x (-x)' : 'plus x (+x)')
+        : (m[1] === '+' ? 'dołóż ' : 'usuń ') + tematSzyfru(m[2]) +
+          ' (' + m[1] + m[2] + ')';
+    } else if ((m = /^([A-Z][A-Z0-9]{0,2}|#G)=(.+)$/.exec(token)) &&
+        TEMATY_SZYFRU[m[1]]) {
+      wynik = tematSzyfru(m[1]) + ' ' + m[2];
+    } else if ((m = /^([A-Z][A-Z0-9]{0,2})\/(.+)$/.exec(token)) &&
+        TEMATY_SZYFRU[m[1]]) {
+      wynik = tematSzyfru(m[1]) + ': ' + m[2];
+    } else if (TEMATY_SZYFRU[token]) {
+      wynik = tematSzyfru(token);
+    } else if (/^SZv[23]$/.test(token)) {
+      wynik = 'szyfr ' + token;
+    } else if (token === 'U') {
+      wynik = 'przestudiuj';
+    } else if (token.indexOf('/') !== -1) {
+      wynik = token.split('/').map(function (czesc) {
+        return FRAGMENTY_SZYFRU[czesc] || tematSzyfru(czesc);
+      }).join('/');
+    } else if (FRAGMENTY_SZYFRU[token]) {
+      wynik = FRAGMENTY_SZYFRU[token];
+    } else if (/^[a-z]+(-[a-z]+)+$/.test(token)) {
+      try { wynik = dekodujTokenSylabiczny(token); }
+      catch (e) { wynik = token; }
+    } else {
+      wynik = token;
+    }
+    return wynik + sufiks;
+  }
+
+  function dekodujSemantycznie(linia) {
+    return linia.replace(/\[arg\]\[;cl\]/g, '[argument][\u0001klauzula]')
+      .split(';').map(function (klauzula) {
+      var tokeny = klauzula.trim().split(/\s+/).filter(Boolean);
+      var wynik = '';
+      tokeny.forEach(function (token) {
+        var slowo = dekodujTokenSemantyczny(token);
+        if (!wynik) wynik = slowo;
+        else if (/^[,.;!?%)\]]/.test(slowo) || /[(\[]$/.test(wynik)) {
+          wynik += slowo;
+        } else wynik += ' ' + slowo;
+      });
+      return wynik;
+    }).filter(Boolean).join('; ').replace(/\u0001/g, ';');
+  }
+
+  var MARKER_SEMANTYCZNY =
+    /(^|\s)([cdpoj][!x?+\-~.>U@:]([A-Z#]|\s|$)|U SZ|SZv[23]\b|!err\b|\bSZ\b|\bcipher\b|PawSnap)/;
+
   function dekoduj(szyfr) {
     var linie = String(szyfr).split('\n')
       .map(function (l) { return l.trim(); })
       .filter(Boolean);
     var typy = linie.map(function (linia) {
-      if (NAGLOWEK_SZYFRU_V3.test(linia)) return 'szv3';
+      var nag = NAGLOWEK_SZYFRU_V3.exec(linia);
+      if (nag) {
+        var args = (nag[4] || '').split(/[;\s]+/).filter(Boolean);
+        var kary = args.length && args.every(function (t) {
+          return TOKEN_KARY.test(t) || /^[a-z]+(-[a-z]+)+$/.test(t);
+        });
+        if (nag[3] === 'KE' || nag[3] === 'KP' || kary) return 'szv3';
+        return 'semantyczny';
+      }
       var tokeny = linia.split(/[;\s]+/).filter(Boolean);
       if (tokeny.length && tokeny.every(function (t) { return TOKEN_KARY.test(t); })) {
         return 'kary';
       }
+      if (MARKER_SEMANTYCZNY.test(linia)) return 'semantyczny';
       return 'klasyczny';
     });
     // Czysty stary zapis: zachowanie bez zmian, co do znaku.
@@ -424,6 +576,7 @@
     }
     var czesci = linie.map(function (linia, i) {
       if (typy[i] === 'klasyczny') return dekodujKlasycznie(linia);
+      if (typy[i] === 'semantyczny') return dekodujSemantycznie(linia);
       if (typy[i] === 'kary') {
         return dekodujArgumenty(linia.split(/[;\s]+/).filter(Boolean));
       }
@@ -526,6 +679,8 @@
     slownikKar: SLOWO_NA_TOKEN_KARY,
     tokenyKar: TOKEN_KARY_NA_SLOWO,
     tematySZv3: { przedstawianie: 'KP', erotyka: 'KE' },
-    wersja: '1.2.0'
+    slownikSZv3: { kto: KTO_SZYFRU, akty: AKTY_SZYFRU, tematy: TEMATY_SZYFRU },
+    dekodujSemantycznie: dekodujSemantycznie,
+    wersja: '1.3.0'
   };
 });

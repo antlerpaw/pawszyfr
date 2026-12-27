@@ -1,1 +1,11 @@
-{"description":"Własnościowy język komunikacji antlerpaw (Łapoczyfr lite): deterministyczny koder i dekoder bez utraty.","homepage":"https://antlerpaw.github.io/pawszyfr/","license":"MIT","main":"pawszyfr.js","name":"pawszyfr","scripts":{"test":"node --test"},"version":"1.2.0"}
+{
+ "description": "Własnościowy język komunikacji antlerpaw (Łapoczyfr lite): deterministyczny koder i dekoder bez utraty.",
+ "homepage": "https://antlerpaw.github.io/pawszyfr/",
+ "license": "MIT",
+ "main": "pawszyfr.js",
+ "name": "pawszyfr",
+ "scripts": {
+  "test": "node --test"
+ },
+ "version": "1.3.0"
+}

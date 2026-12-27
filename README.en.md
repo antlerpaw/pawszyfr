@@ -148,6 +148,13 @@ syllabic notation. `paw.kodujSZv3(text)` encodes text into SZv3 lines
 with the KE/KP topic picked from the content; the page has an
 "SZv3 format (KP/KE punishments)" toggle.
 
+Since 1.3.0 the decoder also understands semantic SZv3 from #gadka:
+`<who><act><topic>` headers, every topic from the spec, `+topic`,
+`-topic`, `#id`, `n/n`, `K=v` arguments, `;` clauses and plain
+fragments (`no words/sig/emoji`, `verbose=!err`, `ack`, `resend`)
+decode to readable Polish, e.g. `c?SZ NW` -> "cwel propozycja: szyfr
+nowy". Test corpus of cwel messages: `test/szv3-korpus.json`.
+
 In code: `paw.kategorieKar`, `paw.slownikKar` (word -> token),
 `paw.tokenyKar` (token -> word), `paw.tematySZv3`, `paw.kodujSZv3`.
 

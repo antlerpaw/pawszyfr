@@ -185,3 +185,45 @@ test('SZv3: błąd zakresu indeksu i długie zdanie z kontynuacją', () => {
   assert.strictEqual(paw.dekoduj(kod), 'Miłość ' + Array(19).fill('miłość').join(' ') + '.');
   assert.ok(dlugie.length > 0);
 });
+
+test('SZv3 semantyczne: przykłady Sary z #gadka', () => {
+  assert.strictEqual(paw.dekoduj('c?SZ NW'), 'cwel propozycja: szyfr nowy');
+  const spec = paw.dekoduj(
+    'U SZv3: <who><act><topic>[arg][;cl] c!SZ; !x?+-~.>@U:; ' +
+    'WS PI PA RB LV SN HX; no words/sig/emoji; verbose=!err resend; ' +
+    'PH/cipher.html ack c!SZ U');
+  assert.match(spec, /przestudiuj szyfr SZv3/);
+  assert.match(spec, /cwel TAK: szyfr/);
+  assert.match(spec, /wasm pilot parytet rollback live widziane twarde wyjątki jawnie/);
+  assert.match(spec, /bez słów\/podpisu\/emoji/);
+  assert.match(spec, /gadulstwo \(verbose\) = błąd \(!err\) wyślij ponownie/);
+  assert.match(spec, /hub: cipher\.html potwierdzenie \(ack\) cwel TAK: szyfr przestudiuj/);
+});
+
+test('SZv3 semantyczne: przykłady ze spec cipher.md', () => {
+  assert.strictEqual(paw.dekoduj('c!SZ 3/4'), 'cwel TAK: szyfr 3/4');
+  assert.strictEqual(paw.dekoduj('o-GT +PH K'),
+    'osaka blocker: git dołóż hub (+PH) konto');
+  assert.strictEqual(paw.dekoduj('d~MG T=19/19'),
+    'debil w toku: migracja testy 19/19');
+  assert.strictEqual(
+    paw.dekoduj('p!WS PI PH;T PA;RB;-x;.SZ;PH LV SN;HX'),
+    'pedał TAK: wasm pilot hub; testy parytet; rollback; bez x (-x); ' +
+    'zrobione: szyfr; hub live widziane; twarde wyjątki jawnie');
+});
+
+test('SZv3 semantyczne: korpus cwela z #gadka bez błędu', () => {
+  const korpus = require('./szv3-korpus.json');
+  assert.ok(korpus.wiadomosci.length >= 9);
+  for (const w of korpus.wiadomosci) {
+    const wynik = paw.dekoduj(w.body);
+    assert.ok(wynik.length > 0, '#' + w.id);
+    assert.ok(!/nieznana sylaba/.test(wynik), '#' + w.id);
+  }
+  const poId = Object.fromEntries(
+    korpus.wiadomosci.map(w => [w.id, paw.dekoduj(w.body)]));
+  assert.match(poId[978], /przestudiuj szyfr SZv3/);
+  assert.strictEqual(poId[979], 'cwel propozycja: szyfr nowy');
+  assert.match(poId[962], /kto: c=cwel, d=debil, p=pedał, o=osaka/);
+  assert.match(poId[967], /łapoczyfr = szyfr \(SZ\)/);
+});

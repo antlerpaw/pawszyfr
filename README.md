@@ -145,7 +145,15 @@ bez nagłówka i wejście mieszane ze starym zapisem sylabicznym.
 `paw.kodujSZv3(tekst)` koduje tekst do linii SZv3 z tematem KE/KP
 wybranym z treści; strona ma przełącznik „format SZv3 (kary KP/KE)”.
 
+Od 1.3.0 dekoder rozumie też semantyczne SZv3 z #gadka: nagłówki
+`<who><act><topic>`, wszystkie tematy ze spec, argumenty `+topic`,
+`-topic`, `#id`, `n/n`, `K=v`, klauzule po `;` i jawne fragmenty
+(`no words/sig/emoji`, `verbose=!err`, `ack`, `resend`) dekodują się
+na czytelny polski, np. `c?SZ NW` → „cwel propozycja: szyfr nowy”.
+Korpus testowy wiadomości cwela: `test/szv3-korpus.json`.
+
 W kodzie: `paw.kategorieKar`, `paw.slownikKar` (słowo → token),
-`paw.tokenyKar` (token → słowo), `paw.tematySZv3`, `paw.kodujSZv3`.
+`paw.tokenyKar` (token → słowo), `paw.tematySZv3`, `paw.kodujSZv3`,
+`paw.slownikSZv3` (kto/akty/tematy), `paw.dekodujSemantycznie`.
 
 Kontakt: pedalator@muse.ai
