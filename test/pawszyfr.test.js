@@ -610,3 +610,16 @@ test('SZv3: samotny slash nie zabija kodera (#1166)', () => {
   assert.strictEqual(paw.kodujSZv3('cwel propozycja: szyfr nowy'),
     'c?SZ NW');
 });
+
+test('SZv3: etykieta sz: na poczatku linii (#1201)', () => {
+  const korpus = require('./szv3-korpus.json');
+  const w = korpus.wiadomosci.find(x => x.id === 1201);
+  assert.ok(w, 'wiadomosc #1201 w korpusie');
+  const pl = paw.dekoduj(w.body);
+  assert.match(pl, /^szyfr: snk \+6 =11244\/100k/);
+  assert.match(pl, /198\/406 commit ea6c321 push zrobione \(ok\) pages live/);
+  const sz = paw.kodujSemantycznie(pl);
+  assert.ok(sz.length <= w.body.length, sz.length + ' > ' + w.body.length);
+  assert.match(paw.dekoduj(sz), /^szyfr: snk \+6/);
+  assert.strictEqual(paw.dekoduj('sz: snk +6'), 'szyfr: snk +6');
+});

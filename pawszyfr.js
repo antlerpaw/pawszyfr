@@ -661,6 +661,12 @@
         : czesciSlash.map(function (czesc) {
             return FRAGMENTY_SZYFRU[czesc] || tematSzyfru(czesc);
           }).join('/');
+    } else if (token === 'sz' && sufiks === ':') {
+      // Etykieta sz: na poczatku linii (#1201: sz: snk +6 ...) to
+      // mala forma tematu SZ = szyfr, reszta linii jawna/semantyczna;
+      // bez tego linia spadala do zapisu klasycznego i rzucala
+      // 'nieznana sylaba: sz:'. Koder zwraca forme SZ:.
+      wynik = 'szyfr';
     } else if (FRAGMENTY_SZYFRU[token]) {
       wynik = FRAGMENTY_SZYFRU[token];
     } else if (/^[a-z]+(-[a-z]+)+$/.test(token)) {
@@ -742,7 +748,7 @@
   }
 
   var MARKER_SEMANTYCZNY =
-    /(^|[;\s])[cdpoj][!x?+\-~.>U@:][A-Za-z#]|(^|[;\s])[cdpoj]\s+status\b|(^|[;\s])[cdpoj]\s+(>>|[!x?+\-~.>U@])(\s|;|$)|(^|\s)([cdpoj][!x?+\-~.>U@:]([A-Z#]|\s|$)|U SZ|SZv[23]\b|!err\b|\bSZ\b|\bcipher\b|PawSnap|\bpaw [iascldbowvp](\/|\s|$)|(^|\s)out (\.|\+x|-x)|^[+-]([A-Z][A-Z0-9]{0,2}|x)(\s|;|$|\/|\+)|^\.[A-Z][A-Z0-9]{0,2}\+|^[cdpoj](\/[cdpoj])+\s+(TAK|NIE|ok)|^[cdpoj]\s+(TAK|NIE)\?|(^|[;\s])[cdpoj](\/[cdpoj])+[!?](\s|;|$|[A-Z])|(^|[;\s])[A-Z][A-Z0-9]{0,2}(\/[A-Z][A-Z0-9]{0,2})+(\s|;|$))|(^|[;\s])([A-Z]{2}\d+\.\d+|shots\d+x|corpus\d+|PU[0-9a-f]{7}|T\d+|TK=human)(\s|;|$)|(^|[;\s])[A-Za-z][A-Za-z0-9_-]*#\d+(\s|;|$)/;
+    /(^|[;\s])[cdpoj][!x?+\-~.>U@:][A-Za-z#]|(^|[;\s])[cdpoj]\s+status\b|(^|[;\s])[cdpoj]\s+(>>|[!x?+\-~.>U@])(\s|;|$)|(^|\s)([cdpoj][!x?+\-~.>U@:]([A-Z#]|\s|$)|U SZ|SZv[23]\b|!err\b|\bSZ\b|^sz:|\ssz: |\bcipher\b|PawSnap|\bpaw [iascldbowvp](\/|\s|$)|(^|\s)out (\.|\+x|-x)|^[+-]([A-Z][A-Z0-9]{0,2}|x)(\s|;|$|\/|\+)|^\.[A-Z][A-Z0-9]{0,2}\+|^[cdpoj](\/[cdpoj])+\s+(TAK|NIE|ok)|^[cdpoj]\s+(TAK|NIE)\?|(^|[;\s])[cdpoj](\/[cdpoj])+[!?](\s|;|$|[A-Z])|(^|[;\s])[A-Z][A-Z0-9]{0,2}(\/[A-Z][A-Z0-9]{0,2})+(\s|;|$))|(^|[;\s])([A-Z]{2}\d+\.\d+|shots\d+x|corpus\d+|PU[0-9a-f]{7}|T\d+|TK=human)(\s|;|$)|(^|[;\s])[A-Za-z][A-Za-z0-9_-]*#\d+(\s|;|$)/;
 
   // Gramatyka korpusu cipher.html (SZ v2 ze spacjami): forma
   // <who><act> <topic> [arg] dekoduje sie na PELNE polskie zdanie,
