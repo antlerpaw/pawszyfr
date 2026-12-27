@@ -182,6 +182,14 @@ act (`o: #863` -> "osaka: #863" and back), a bare SZ header in a clause
 previous token (`#863:`). The #1063 and #1066 lines come back no longer
 than the originals; samples live in `test/szv3-korpus.json`.
 
+Since 1.12.0 the #1070-#1072 samples from #gadka: a long semantic clause
+the encoder splits into headerless lines (120 chars / 16 tokens limit)
+decodes whole when pasted back — a continuation line that does not decode
+classically on its own rejoins the previous semantic or SZv3 line, while a
+genuine old syllabic line stays separate. Lines #1070 (456->417), #1071
+(152->146) and #1072 (216->213) come back shorter and decode multiline
+without error.
+
 Since 1.4.0 cwel semantics: `paw i/a/s/c/l/d/b/o/w/v/p` commands
 (init/add/status/commit/log/diff/branch/checkout/show/verify/push),
 `out .=clean +x -x` output (clean/added/removed), clause `-x` means

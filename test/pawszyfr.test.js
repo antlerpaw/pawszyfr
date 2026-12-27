@@ -418,3 +418,25 @@ test('SZv3 #1063-#1069: status who:, goły nagłówek, godzina, plik', () => {
   assert.strictEqual(
     paw.kodujSZv3(paw.dekoduj(linia1063)).length, linia1063.length);
 });
+
+test('SZv3 #1070-#1072: wielolinijkowy round-trip kodera', () => {
+  // Koder dzieli dluga klauzule na linie bez naglowka (limit 120/16);
+  // wklejenie wyniku z powrotem, bez spłaszczania, musi się dekodować.
+  const korpus = require('./szv3-korpus.json');
+  for (const id of [1070, 1071, 1072]) {
+    const w = korpus.wiadomosci.find(x => x.id === id);
+    assert.ok(w, '#' + id);
+    const pl = paw.dekoduj(w.body);
+    assert.ok(!/nieznana sylaba/.test(pl), '#' + id);
+    const zwrot = paw.kodujSemantycznie(pl);
+    assert.ok(zwrot.includes('\n'), '#' + id + ' wielolinijkowy');
+    assert.ok(zwrot.length <= w.body.length, '#' + id + ' ' + zwrot);
+    const zPowrotem = paw.dekoduj(zwrot);
+    assert.ok(!/nieznana sylaba/.test(zPowrotem), '#' + id);
+    assert.ok(zPowrotem.length > 100, '#' + id);
+  }
+  // Prawdziwa linia starego zapisu po linii semantycznej zostaje osobna:
+  // dekoduje się sama klasycznie, więc nie jest doklejana.
+  const stara = paw.koduj('pex i senis');
+  assert.match(paw.dekoduj('c!SZU ok\n' + stara), /pex i senis/);
+});

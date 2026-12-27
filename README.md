@@ -216,6 +216,14 @@ Od 1.11.0 próbki #1063-#1069 z #gadka: `who:` to akt statusu
 poprzedniego tokenu (`#863:`). Linie #1063 i #1066 wracają nie dłuższe
 niż oryginały; próbki są w `test/szv3-korpus.json`.
 
+Od 1.12.0 próbki #1070-#1072 z #gadka: długa klauzula semantyczna,
+którą koder dzieli na linie bez nagłówka (limit 120 znaków / 16 tokenów),
+dekoduje się po wklejeniu z powrotem w całości — linia kontynuacji, która
+sama nie dekoduje się klasycznie, wraca do poprzedniej linii semantycznej
+lub SZv3, a prawdziwa linia starego zapisu sylabicznego zostaje osobna.
+Linie #1070 (456→417), #1071 (152→146) i #1072 (216→213) wracają krótsze
+i dekodują się wielolinijkowo bez błędu.
+
 W kodzie: `paw.kategorieKar`, `paw.slownikKar` (słowo → token),
 `paw.tokenyKar` (token → słowo), `paw.tematySZv3`, `paw.kodujSZv3`,
 `paw.slownikSZv3` (kto/akty/tematy), `paw.dekodujSemantycznie`,

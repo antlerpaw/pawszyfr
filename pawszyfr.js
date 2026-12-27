@@ -957,6 +957,28 @@
       if (MARKER_SEMANTYCZNY.test(linia)) return 'semantyczny';
       return 'klasyczny';
     });
+    // Kontynuacja dlugiej klauzuli semantycznej: koder dzieli ja na linie
+    // bez naglowka (limit 120 znakow / 16 tokenow); taka linia sama nie
+    // dekoduje sie klasycznie, wiec wraca do poprzedniej linii
+    // semantycznej/SZv3. Linia klasyczna, ktora dekoduje sie sama
+    // (prawdziwy stary zapis po linii semantycznej), zostaje bez zmian.
+    var scalone = [], scaloneTypy = [];
+    linie.forEach(function (linia, i) {
+      var poprzedni = scaloneTypy[scaloneTypy.length - 1];
+      if (typy[i] === 'klasyczny' && scalone.length &&
+          (poprzedni === 'semantyczny' || poprzedni === 'szv3')) {
+        var klasycznieOk = true;
+        try { dekodujKlasycznie(linia); } catch (e) { klasycznieOk = false; }
+        if (!klasycznieOk) {
+          scalone[scalone.length - 1] += ' ' + linia;
+          return;
+        }
+      }
+      scalone.push(linia);
+      scaloneTypy.push(typy[i]);
+    });
+    linie = scalone;
+    typy = scaloneTypy;
     // Czysty stary zapis: zachowanie bez zmian, co do znaku.
     if (typy.every(function (t) { return t === 'klasyczny'; })) {
       return dekodujKlasycznie(szyfr);
@@ -1644,6 +1666,6 @@
     tematySZv3: { przedstawianie: 'KP', erotyka: 'KE' },
     slownikSZv3: { kto: KTO_SZYFRU, akty: AKTY_SZYFRU, tematy: TEMATY_SZYFRU },
     dekodujSemantycznie: dekodujSemantycznie,
-    wersja: '1.11.0'
+    wersja: '1.12.0'
   };
 });
