@@ -363,3 +363,31 @@ test('SZv3 #1045-#1052: slash who, d+, gadka-chat, wersja, wymiary, BG:', () => 
   assert.match(zwrot1050, /0\/6\?/);
   assert.doesNotMatch(zwrot1050, /BG :|0\/6 \?/);
 });
+
+test('SZv3 #1056: night swarm, push hash, testy, snake, cel, TK=human', () => {
+  // Semantyka cwela: NW+HHMM czas, PU+7hex hash, T+liczba testy,
+  // S=licznik+delta, PC0.16 temat+wersja, 1:1=-x, TK=human, shots, corpus.
+  const linia = 'c!NW1024 PV S=11178+6 T167 PU554ad68;PR Taiko-real T71 ' +
+    'PU40250d4;PL pop() T59 PUacf1bd8;PC0.16 fluid-loop T86/SB51 ' +
+    'PU290c552/e9a5120/487f3f4 1:1=-x;SZ corpus52 T32+7 ' +
+    'PUee8533d/5e157b6 VPS/TK=human;shots7x';
+  const pl = paw.dekoduj(linia);
+  assert.strictEqual(pl,
+    'cwel TAK: night swarm 10:24 CET pawverse snake 11178 +6 trybów ' +
+    'testy 167 push 554ad68; rhythm Taiko-real testy 71 push 40250d4; ' +
+    'pawlang pop() testy 59 push acf1bd8; pawcraft 0.16 fluid-loop ' +
+    'testy 86/skyblock 51 pushe 290c552/e9a5120/487f3f4 cel 1:1 nie ' +
+    'zrobiony; szyfr korpus 52 przykładów testy 32+7 pushe ' +
+    'ee8533d/5e157b6 vps/tokeny potrzebują człowieka; 7 screenshotów');
+  // Round-trip wraca do tej samej dlugosci (204), klauzule 1:1.
+  const zPowrotem = paw.kodujSemantycznie(pl);
+  assert.strictEqual(zPowrotem.length, linia.length);
+  assert.strictEqual(zPowrotem.replace('\n', ';'), linia);
+  // Samo NW bez czasu nadal znaczy nowy; T=19/19 bez zmian.
+  assert.strictEqual(paw.dekoduj('c!NW . LV'), 'cwel TAK: nowy zrobione live');
+  assert.strictEqual(paw.kodujSemantycznie('debil w toku: migracja testy 19/19'),
+    'd~MG T=19/19');
+  // Wersja trzyczesciowa zostaje ze spacja, dwuczesciowa skleja sie.
+  assert.strictEqual(paw.kodujSemantycznie(paw.dekoduj('c:PC 0.10.1 LV')),
+    'c:PC 0.10.1 LV');
+});

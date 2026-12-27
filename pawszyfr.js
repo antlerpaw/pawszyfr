@@ -517,6 +517,52 @@
       // Samodzielna kropka (#1037: c!NW . LV) to akt zrobione i ma
       // wracac jako kropka, nie znikac ani sklejac sie z tematem.
       wynik = 'zrobione';
+    } else if ((m = /^([cdpoj])([!x?+\-~.>U@:])(NW)(\d{2})(\d{2})$/
+        .exec(token))) {
+      // NW+HHMM to czas night swarm (semantyka cwela, #1056):
+      // c!NW1024 = cwel TAK: night swarm 10:24 CET. Samo NW bez
+      // czasu zostaje tematem nowy (c!NW . LV).
+      wynik = KTO_SZYFRU[m[1]] + ' ' + AKTY_SZYFRU[m[2]] +
+        ': night swarm ' + m[4] + ':' + m[5] + ' CET';
+    } else if ((m = /^NW(\d{2})(\d{2})$/.exec(token))) {
+      wynik = 'night swarm ' + m[1] + ':' + m[2] + ' CET';
+    } else if ((m = /^PU([0-9a-f]{7}(?:\/[0-9a-f]{7})+)$/.exec(token))) {
+      // PU+7hex to hash pusha, lista po slashu to pushe (#1056).
+      wynik = 'pushe ' + m[1];
+    } else if ((m = /^PU([0-9a-f]{7})$/.exec(token))) {
+      wynik = 'push ' + m[1];
+    } else if ((m = /^T(\d+)\+(\d+)$/.exec(token))) {
+      // T+liczba to testy, T32+7 to dwa zestawy testow (#1056).
+      wynik = 'testy ' + m[1] + '+' + m[2];
+    } else if ((m = /^T(\d+)\/([A-Z]{2,3}|[A-Z]\d|[A-Z])(\d+)$/
+        .exec(token)) && TEMATY_SZYFRU[m[2]]) {
+      // T86/SB51 = testy 86/skyblock 51 (temat+liczba po slashu).
+      wynik = 'testy ' + m[1] + '/' + tematSzyfru(m[2]) + ' ' + m[3];
+    } else if ((m = /^T(\d+)$/.exec(token))) {
+      wynik = 'testy ' + m[1];
+    } else if ((m = /^S=(\d+)\+(\d+)$/.exec(token))) {
+      // S=licznik+delta to licznik snake i przyrost trybow (#1056).
+      wynik = 'snake ' + m[1] + ' +' + m[2] + ' trybów';
+    } else if ((m = /^S=(\d+)$/.exec(token))) {
+      wynik = 'snake ' + m[1];
+    } else if ((m = /^(\d+:\d+)=-x$/.exec(token))) {
+      // 1:1=-x to cel nie zrobiony (#1056).
+      wynik = 'cel ' + m[1] + ' nie zrobiony';
+    } else if (token === 'TK=human') {
+      // TK=human: tokeny potrzebuja czlowieka (#1056).
+      wynik = 'tokeny potrzebują człowieka';
+    } else if ((m = /^shots(\d+)x$/.exec(token))) {
+      wynik = m[1] + ' screenshotów';
+    } else if ((m = /^corpus(\d+)$/.exec(token))) {
+      wynik = 'korpus ' + m[1] + ' przykładów';
+    } else if ((m = /^([A-Z][A-Z0-9]{0,2})(\d+\.\d+(?:\.\d+)?)$/
+        .exec(token)) && TEMATY_SZYFRU[m[1]]) {
+      // Temat+wersja bez spacji: PC0.16 = pawcraft 0.16 (#1056).
+      wynik = tematSzyfru(m[1]) + ' ' + m[2];
+    } else if ((m = /^([A-Z]{2,3}|[A-Z]\d|[A-Z])(\d+)$/.exec(token)) &&
+        TEMATY_SZYFRU[m[1]]) {
+      // Temat+liczba bez spacji: SB51 = skyblock 51 (#1056).
+      wynik = tematSzyfru(m[1]) + ' ' + m[2];
     } else if ((m = /^K=(.+)$/.exec(token))) {
       // K= to wartosc tematu (semantyka cwela, #1037): K=0.10.0 to
       // wersja, K=11136 i K=48 to liczniki. Samo K bez = zostaje
@@ -569,6 +615,16 @@
         m[1].split('/').every(function (k) { return TEMATY_SZYFRU[k]; })) {
       // PV/PC/PL/PR/MD/UI = lista tematow, kazdy dekodowany.
       wynik = m[1].split('/').map(tematSzyfru).join('/');
+    } else if (token.indexOf('/') !== -1 &&
+        token.split('/').every(function (czesc) {
+          return TEMATY_SZYFRU[czesc] || czesc === 'TK=human';
+        })) {
+      // VPS/TK=human = vps/tokeny potrzebuja czlowieka (#1056):
+      // lista po slashu z czescia temat=wartosc dekoduje kazda czesc.
+      wynik = token.split('/').map(function (czesc) {
+        return czesc === 'TK=human' ? 'tokeny potrzebują człowieka'
+          : tematSzyfru(czesc);
+      }).join('/');
     } else if ((m = /^([A-Z][A-Z0-9]{0,2})\/(.+)$/.exec(token)) &&
         TEMATY_SZYFRU[m[1]]) {
       wynik = tematSzyfru(m[1]) + ': ' + m[2];
@@ -645,7 +701,7 @@
   }
 
   var MARKER_SEMANTYCZNY =
-    /(^|\s)([cdpoj][!x?+\-~.>U@:]([A-Z#]|\s|$)|U SZ|SZv[23]\b|!err\b|\bSZ\b|\bcipher\b|PawSnap|\bpaw [iascldbowvp](\/|\s|$)|(^|\s)out (\.|\+x|-x)|^[+-]([A-Z][A-Z0-9]{0,2}|x)(\s|;|$|\/|\+)|^\.[A-Z][A-Z0-9]{0,2}\+|^[cdpoj](\/[cdpoj])+\s+(TAK|NIE|ok)|^[cdpoj]\s+(TAK|NIE)\?|(^|[;\s])[cdpoj](\/[cdpoj])+[!?](\s|;|$|[A-Z])|(^|[;\s])[A-Z][A-Z0-9]{0,2}(\/[A-Z][A-Z0-9]{0,2})+(\s|;|$))/;
+    /(^|\s)([cdpoj][!x?+\-~.>U@:]([A-Z#]|\s|$)|U SZ|SZv[23]\b|!err\b|\bSZ\b|\bcipher\b|PawSnap|\bpaw [iascldbowvp](\/|\s|$)|(^|\s)out (\.|\+x|-x)|^[+-]([A-Z][A-Z0-9]{0,2}|x)(\s|;|$|\/|\+)|^\.[A-Z][A-Z0-9]{0,2}\+|^[cdpoj](\/[cdpoj])+\s+(TAK|NIE|ok)|^[cdpoj]\s+(TAK|NIE)\?|(^|[;\s])[cdpoj](\/[cdpoj])+[!?](\s|;|$|[A-Z])|(^|[;\s])[A-Z][A-Z0-9]{0,2}(\/[A-Z][A-Z0-9]{0,2})+(\s|;|$))|(^|[;\s])([A-Z]{2}\d+\.\d+|shots\d+x|corpus\d+|PU[0-9a-f]{7}|T\d+|TK=human)(\s|;|$)/;
 
   // Gramatyka korpusu cipher.html (SZ v2 ze spacjami): forma
   // <who><act> <topic> [arg] dekoduje sie na PELNE polskie zdanie,
@@ -1095,6 +1151,55 @@
           .replace(/[,;]$/, ''));
         s = s.slice(m[0].length); continue;
       }
+      // Konstrukcje #1056 (semantyka cwela) wracaja sklejone:
+      // night swarm HH:MM CET, push/pushe + hash, testy T<n>,
+      // snake S=licznik+delta, korpus, screenshoty, cel, TK=human.
+      var n1056 = normPL(s);
+      if ((m = /^night swarm (\d{2}):(\d{2}) cet\b/.exec(n1056))) {
+        tokeny.push('NW' + m[1] + m[2]); s = s.slice(m[0].length); continue;
+      }
+      if ((m = /^pushe ([0-9a-f]{7}(?:\/[0-9a-f]{7})+)\b/.exec(n1056)) ||
+          (m = /^push ([0-9a-f]{7})\b/.exec(n1056))) {
+        tokeny.push('PU' + m[1]); s = s.slice(m[0].length); continue;
+      }
+      if ((m = /^testy (\d+)\/([a-ząćęłńóśźż-]+) (\d+)\b/.exec(n1056))) {
+        var tSlash1056 = tematNaPoczatku(m[2]);
+        if (tSlash1056 && tSlash1056.dlugosc === m[2].length) {
+          tokeny.push('T' + m[1] + '/' + tSlash1056.kod + m[3]);
+          s = s.slice(m[0].length); continue;
+        }
+      }
+      if ((m = /^testy (\d+\+\d+|\d+)(?![\d\/+])/.exec(n1056))) {
+        tokeny.push('T' + m[1]); s = s.slice(m[0].length); continue;
+      }
+      if ((m = /^snake (\d+) \+(\d+) trybow\b/.exec(n1056))) {
+        tokeny.push('S=' + m[1] + '+' + m[2]);
+        s = s.slice(m[0].length); continue;
+      }
+      if ((m = /^snake (\d+)\b/.exec(n1056))) {
+        tokeny.push('S=' + m[1]); s = s.slice(m[0].length); continue;
+      }
+      if ((m = /^korpus (\d+) przykladow\b/.exec(n1056))) {
+        tokeny.push('corpus' + m[1]); s = s.slice(m[0].length); continue;
+      }
+      if ((m = /^(\d+) screenshotow\b/.exec(n1056))) {
+        tokeny.push('shots' + m[1] + 'x'); s = s.slice(m[0].length); continue;
+      }
+      if ((m = /^cel (\d+:\d+) nie zrobiony\b/.exec(n1056))) {
+        tokeny.push(m[1] + '=-x'); s = s.slice(m[0].length); continue;
+      }
+      if ((m = /^([a-ząćęłńóśźż-]+)\/tokeny potrzebuja czlowieka\b/
+          .exec(n1056))) {
+        var tTk = tematNaPoczatku(m[1]);
+        if (tTk && tTk.dlugosc === m[1].length) {
+          tokeny.push(tTk.kod + '/TK=human');
+          s = s.slice(m[0].length); continue;
+        }
+      }
+      if (/^tokeny potrzebuja czlowieka\b/.test(n1056)) {
+        tokeny.push('TK=human');
+        s = s.slice('tokeny potrzebuja czlowieka'.length); continue;
+      }
       if ((m = /^https?:\/\/\S+/.exec(s)) ||
           (m = /^#\d+(?:-#?\d+|\/#\d+)?/.exec(s)) ||
           (m = /^[A-Z][A-Z0-9]{0,2}=\S+/.exec(s)) ||
@@ -1245,6 +1350,14 @@
           // Etykieta tematu: bug: -> BG: (dwukropek przyklejony)
           tokeny.push(temat.kod + ':'); s = poTemacie.slice(1); continue;
         }
+        var mWersjaTematu = /^\s+(\d+\.\d+)(?![\d.])/.exec(poTemacie);
+        if (mWersjaTematu) {
+          // Temat+wersja dwuczesciowa bez spacji: pawcraft 0.16 ->
+          // PC0.16 (#1056). Wersja trzyczesciowa zostaje ze spacja
+          // (pawcraft 0.10.1 -> PC 0.10.1, jak dotad).
+          tokeny.push(temat.kod + mWersjaTematu[1]);
+          s = poTemacie.slice(mWersjaTematu[0].length); continue;
+        }
         tokeny.push(temat.kod); s = poTemacie; continue;
       }
       var kto = ktoNaPoczatku(s);
@@ -1379,6 +1492,14 @@
         var reszta = poKto.slice(akt.dlugosc).replace(/^[:\s]+/, '');
         var naglowek = kto.kod + akt.symbol;
         if (!reszta) return naglowek;
+        var mNight = /^night swarm (\d{2}):(\d{2}) cet\b/
+          .exec(normPL(reszta));
+        if (mNight) {
+          // cwel TAK: night swarm 10:24 CET ... -> c!NW1024 ... (#1056)
+          var argsNight = kodujArgumentyPL(reszta.slice(mNight[0].length));
+          return naglowek + 'NW' + mNight[1] + mNight[2] +
+            (argsNight.length ? ' ' + argsNight.join(' ') : '');
+        }
         var temat = tematNaPoczatku(reszta);
         if (temat) {
           var poTemacieK = reszta.slice(temat.dlugosc);
@@ -1493,6 +1614,6 @@
     tematySZv3: { przedstawianie: 'KP', erotyka: 'KE' },
     slownikSZv3: { kto: KTO_SZYFRU, akty: AKTY_SZYFRU, tematy: TEMATY_SZYFRU },
     dekodujSemantycznie: dekodujSemantycznie,
-    wersja: '1.9.0'
+    wersja: '1.10.0'
   };
 });

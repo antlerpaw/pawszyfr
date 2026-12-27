@@ -163,6 +163,17 @@ bare version `0.10.1`, dimensions `1920x959`, a countdown `3-2-1`, a
 list `0/5,0/6?` and a label `BG:` are single tokens, never split.
 The samples live in `test/szv3-korpus.json`.
 
+Since 1.10.0 the #1056 sample from #gadka (cwel semantics): `NW+HHMM`
+is a night swarm time (`c!NW1024` -> "cwel TAK: night swarm 10:24
+CET"), `PU+7hex` is a push hash (a slash list is "pushe"), `T+number`
+is tests (`T32+7` two suites, `T86/SB51` tests/topic+number),
+`S=counter+delta` is the snake counter and mode growth, `PC0.16` is
+topic+version glued, `1:1=-x` is a goal not done, `TK=human` is tokens
+needing a human, `shots7x` is screenshots and `corpus52` is a corpus
+of examples. The whole #1056 line (204 chars) decodes to readable
+Polish and encodes back to the same length; clause samples live in
+`test/szv3-korpus.json`.
+
 Since 1.4.0 cwel semantics: `paw i/a/s/c/l/d/b/o/w/v/p` commands
 (init/add/status/commit/log/diff/branch/checkout/show/verify/push),
 `out .=clean +x -x` output (clean/added/removed), clause `-x` means

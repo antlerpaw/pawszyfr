@@ -197,6 +197,17 @@ tematu też (`debil robię` -> `d+`), nazwa kanału zostaje dosłownie
 `1920x959`, odliczanie `3-2-1`, lista `0/5,0/6?` i etykieta `BG:` to
 pojedyncze tokeny bez rozbijania. Próbki są w `test/szv3-korpus.json`.
 
+Od 1.10.0 próbka #1056 z #gadka (semantyka cwela): `NW+HHMM` to czas
+night swarm (`c!NW1024` → „cwel TAK: night swarm 10:24 CET”), `PU+7hex`
+to hash pusha (lista po slashu to „pushe”), `T+liczba` to testy
+(`T32+7` dwa zestawy, `T86/SB51` testy/temat+liczba), `S=licznik+delta`
+to snake i przyrost trybów, `PC0.16` to temat+wersja bez spacji,
+`1:1=-x` to cel nie zrobiony, `TK=human` to tokeny potrzebujące
+człowieka, `shots7x` to screenshoty, a `corpus52` to korpus przykładów.
+Cała linia #1056 (204 znaki) dekoduje się na czytelny polski i koduje
+z powrotem do tej samej długości; próbki klauzul są w
+`test/szv3-korpus.json`.
+
 W kodzie: `paw.kategorieKar`, `paw.slownikKar` (słowo → token),
 `paw.tokenyKar` (token → słowo), `paw.tematySZv3`, `paw.kodujSZv3`,
 `paw.slownikSZv3` (kto/akty/tematy), `paw.dekodujSemantycznie`,
