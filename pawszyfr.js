@@ -1421,7 +1421,16 @@
         tokeny.push(kto.kod); s = s.slice(kto.dlugosc); continue;
       }
       var akt = aktNaPoczatku(s);
-      if (akt && akt.slowo !== 'tak' && akt.slowo !== 'nie') {
+      // Slowo aktu w srodku argumentow kompresuje sie tylko, gdy
+      // samodzielny symbol dekoduje sie z powrotem na to slowo:
+      // przestudiuj -> U, zrobione -> . (#1077: "cudzy blocker"
+      // nie moze wracac jako "cudzy -", bo goly symbol aktu
+      // w argumentach nie dekoduje sie na slowo). Pozostale akty
+      // (blocker, w toku, status, szybko, ping, propozycja, robie,
+      // glos) zostaja doslownie; predykat aktu z dwukropkiem
+      // i who+akt obsluguja kodujKlauzulePL / galaz who wyzej.
+      if (akt && (akt.slowo === 'przestudiuj' ||
+          akt.slowo === 'zrobione')) {
         tokeny.push(akt.symbol); s = s.slice(akt.dlugosc); continue;
       }
       m = /^\S+/.exec(s);
@@ -1666,6 +1675,6 @@
     tematySZv3: { przedstawianie: 'KP', erotyka: 'KE' },
     slownikSZv3: { kto: KTO_SZYFRU, akty: AKTY_SZYFRU, tematy: TEMATY_SZYFRU },
     dekodujSemantycznie: dekodujSemantycznie,
-    wersja: '1.12.0'
+    wersja: '1.13.0'
   };
 });

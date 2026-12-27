@@ -440,3 +440,22 @@ test('SZv3 #1070-#1072: wielolinijkowy round-trip kodera', () => {
   const stara = paw.koduj('pex i senis');
   assert.match(paw.dekoduj('c!SZU ok\n' + stara), /pex i senis/);
 });
+
+test('SZv3 #1077: słowo aktu w argumentach zostaje dosłownie', () => {
+  // "cudzy blocker" nie może wracać jako "cudzy -": goły symbol aktu
+  // w argumentach nie dekoduje się z powrotem na słowo.
+  const korpus = require('./szv3-korpus.json');
+  const w = korpus.wiadomosci.find(x => x.id === 1077);
+  assert.ok(w, '#1077');
+  const pl = paw.dekoduj(w.body);
+  assert.match(pl, /cudzy blocker, 0 zmian/);
+  const zwrot = paw.kodujSemantycznie(pl);
+  assert.ok(zwrot.length <= w.body.length, zwrot.length + ' > ' + w.body.length);
+  assert.match(zwrot, /cudzy blocker/);
+  assert.match(paw.dekoduj(zwrot), /cudzy blocker, 0 zmian/);
+  // Inne akty w środku argumentów też dosłownie, predykat z dwukropkiem
+  // i who+akt nadal kompresują się jak dotąd.
+  assert.match(paw.kodujSemantycznie('debil TAK: szyfr, przestudiuj #1; status ok, szybko nie'),
+    /status ok szybko -x/);
+  assert.strictEqual(paw.dekoduj('c!SZ'), 'cwel TAK: szyfr');
+});

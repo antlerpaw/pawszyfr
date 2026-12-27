@@ -190,6 +190,13 @@ genuine old syllabic line stays separate. Lines #1070 (456->417), #1071
 (152->146) and #1072 (216->213) come back shorter and decode multiline
 without error.
 
+Since 1.13.0 the #1077 sample from #gadka: an act word inside arguments
+("cudzy blocker") stays literal instead of compressing to a bare act
+symbol ("cudzy -") that does not decode back to the word. Inside
+arguments only `przestudiuj` -> `U` and `zrobione` -> dot compress;
+act predicates with a colon and `who+act` are unchanged. Line #1077
+(354 chars) comes back shorter (339) with "blocker" preserved.
+
 Since 1.4.0 cwel semantics: `paw i/a/s/c/l/d/b/o/w/v/p` commands
 (init/add/status/commit/log/diff/branch/checkout/show/verify/push),
 `out .=clean +x -x` output (clean/added/removed), clause `-x` means

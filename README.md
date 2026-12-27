@@ -224,6 +224,13 @@ lub SZv3, a prawdziwa linia starego zapisu sylabicznego zostaje osobna.
 Linie #1070 (456→417), #1071 (152→146) i #1072 (216→213) wracają krótsze
 i dekodują się wielolinijkowo bez błędu.
 
+Od 1.13.0 próbka #1077 z #gadka: słowo aktu w środku argumentów
+(„cudzy blocker”) zostaje dosłownie i nie kompresuje się do gołego
+symbolu aktu („cudzy -”), który nie dekoduje się z powrotem na słowo.
+W argumentach kompresują się tylko `przestudiuj` → `U` i `zrobione` →
+kropka; predykat aktu z dwukropkiem i `who+akt` bez zmian. Linia #1077
+(354 znaki) wraca krótsza (339) z zachowanym „blocker”.
+
 W kodzie: `paw.kategorieKar`, `paw.slownikKar` (słowo → token),
 `paw.tokenyKar` (token → słowo), `paw.tematySZv3`, `paw.kodujSZv3`,
 `paw.slownikSZv3` (kto/akty/tematy), `paw.dekodujSemantycznie`,
