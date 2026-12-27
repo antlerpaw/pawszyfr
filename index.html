@@ -67,13 +67,13 @@ h1{
   background:var(--panel);border:1px solid rgba(255,255,255,.14);border-radius:var(--radius);
   padding:18px;box-shadow:0 24px 70px rgba(0,0,0,.38);backdrop-filter:blur(14px);
 }
-.grid{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:stretch}
+.grid{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:start}
 .field{display:flex;flex-direction:column;gap:9px;min-width:0}
 .field-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
 label{font-weight:800;letter-spacing:.01em}
 .count{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
 textarea{
-  width:100%;flex:1;min-height:190px;resize:vertical;border-radius:16px;padding:15px;
+  width:100%;min-height:190px;resize:none;overflow:hidden;border-radius:16px;padding:15px;
   border:2px solid rgba(139,233,253,.35);background:rgba(10,7,22,.72);color:#fff;
   font:500 17px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   outline:none;transition:border-color .18s,box-shadow .18s,transform .18s;
@@ -231,6 +231,11 @@ summary{cursor:pointer;font-weight:800}
       el.value.length + (el.value.length === 1 ? ' znak' : ' znaków');
   }
   function counts() { count(tekst, 'tekst-count'); count(szyfr, 'szyfr-count'); }
+  function grow(el) {
+    el.style.height = 'auto';
+    el.style.height = Math.max(el.scrollHeight, 0) + 'px';
+  }
+  function growAll() { grow(tekst); grow(szyfr); }
   function setStatus(msg, kind) {
     status.textContent = msg;
     status.className = 'status' + (kind ? ' ' + kind : '');
@@ -250,7 +255,7 @@ summary{cursor:pointer;font-weight:800}
       : Pawszyfr.koduj(tekst.value);
     szyfr.classList.remove('invalid');
     setStatus(tekst.value ? 'Zakodowano na żywo.' : '', 'ok');
-    counts();
+    counts(); growAll();
     syncing = false;
   }
   function fromSzyfr() {
@@ -266,7 +271,7 @@ summary{cursor:pointer;font-weight:800}
       szyfr.classList.add('invalid');
       setStatus('Nie da się odkodować: ' + e.message, 'err');
     }
-    counts();
+    counts(); growAll();
     syncing = false;
   }
 
@@ -297,7 +302,7 @@ summary{cursor:pointer;font-weight:800}
   document.getElementById('clear').addEventListener('click', function () {
     tekst.value = ''; szyfr.value = '';
     szyfr.classList.remove('invalid');
-    counts(); setStatus('Wyczyszczono.', 'ok'); tekst.focus();
+    counts(); growAll(); setStatus('Wyczyszczono.', 'ok'); tekst.focus();
   });
 
   var samples = [
@@ -349,7 +354,9 @@ summary{cursor:pointer;font-weight:800}
     dict.appendChild(s);
   });
 
+  window.addEventListener('resize', growAll);
   fromTekst();
+  requestAnimationFrame(growAll);
 })();
 </script>
 </body>
