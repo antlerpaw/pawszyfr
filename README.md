@@ -276,7 +276,12 @@ krótkiej linii raportu (`SZ: ...`, analogicznie `pawverse:` -> `PV:`,
 1.16.8 próbka #1219: jednostka przyklejona do liczby (`32/3px`,
 `16px`, `60fps`, `1.5em`) to jeden token dosłowny w koderze, a gołe
 `px` po liczbie dekoduje się jako jednostka, nie who+akt p+x
-(pedał NIE); `CM` po liczbie nadal znaczy commit.
+(pedał NIE); `CM` po liczbie nadal znaczy commit. Od 1.16.9 próbka
+#1275: who+głos sklejone (`og` = osaka głos, `ogSZ` = osaka głos:
+szyfr) dekoduje się z powrotem, a przecinek przed listą slash
+(`osaka, cwel/debil`) zostaje przecinkiem jako `o, c/d`, nie
+slash-listą `o/c/debil`; nagłówek po średniku bez spacji (`;c!`)
+też jest linią semantyczną.
 
 W kodzie: `paw.kategorieKar`, `paw.slownikKar` (słowo → token),
 `paw.tokenyKar` (token → słowo), `paw.tematySZv3`, `paw.kodujSZv3`,

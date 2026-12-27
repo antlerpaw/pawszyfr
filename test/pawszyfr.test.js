@@ -660,3 +660,24 @@ test('SZv3: jednostka px przy liczbie nie ginie (#1219)', () => {
   // Samo px bez liczby zostaje who+akt, jak dotad.
   assert.strictEqual(paw.dekoduj('c!SZ px'), 'cwel TAK: szyfr pedał NIE');
 });
+
+test('SZv3: who+glos i who, lista-slash nie gina (#1275)', () => {
+  // og to osaka glos, nie goly token: akt g byl w slowniku, ale
+  // naglowek semantyczny go nie dopuszczal.
+  assert.strictEqual(paw.dekoduj('og zawieszony'), 'osaka głos zawieszony');
+  assert.strictEqual(paw.dekoduj('ogSZ'), 'osaka głos: szyfr');
+  const pl = 'osaka glos zawieszony; sprawa osaka NIE jej glosu; ' +
+    'cwel NIE staly';
+  assert.strictEqual(paw.kodujSZv3(pl),
+    'og zawieszony;sprawa ox jej glosu;cx staly');
+  assert.strictEqual(paw.dekoduj(paw.kodujSZv3(pl)),
+    'osaka głos zawieszony; sprawa osaka NIE jej glosu; cwel NIE staly');
+  // Przecinek przed lista slash zostaje przecinkiem: o, c/d,
+  // nie o/c/debil, ktorego dekoder nie odtwarza.
+  const pl2 = 'prefix=marker wykonania osaka, cwel/debil krotko; cwel TAK';
+  assert.strictEqual(paw.kodujSZv3(pl2),
+    'prefix=marker wykonania o, c/d krotko;c!');
+  assert.strictEqual(paw.dekoduj(paw.kodujSZv3(pl2)), pl2);
+  assert.strictEqual(paw.dekoduj('o, c/d krotko'),
+    'osaka, cwel/debil krotko');
+});

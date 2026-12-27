@@ -244,7 +244,11 @@ round-trip stays comparable to the original, paste-back lossless. Since
 1.16.8, sample #1219: a unit glued to a number (`32/3px`, `16px`,
 `60fps`, `1.5em`) is one literal token in the encoder, and a bare
 `px` after a number decodes as the unit, not who+act p+x; `CM`
-after a number still means commit.
+after a number still means commit. Since 1.16.9, sample #1275:
+who+voice glued (`og` = osaka głos, `ogSZ` = osaka głos: szyfr)
+decodes back, and a comma before a slash list (`osaka, cwel/debil`)
+stays a comma as `o, c/d`, not the slash list `o/c/debil`; a header
+after a semicolon without a space (`;c!`) is a semantic line too.
 
 Since 1.4.0 cwel semantics: `paw i/a/s/c/l/d/b/o/w/v/p` commands
 (init/add/status/commit/log/diff/branch/checkout/show/verify/push),

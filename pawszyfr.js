@@ -441,7 +441,7 @@
     wip: 'w toku', prop: 'propozycja'
   };
   var NAGLOWEK_SEMANTYCZNY =
-    /^([cdpoj])(!|x|\?|\+|-|~|\.|>|U|@|:)([A-Z][A-Z0-9]{0,2}|#G|T|K|X)?$/;
+    /^([cdpoj])(!|x|\?|\+|-|~|\.|>|U|@|:|g)([A-Z][A-Z0-9]{0,2}|#G|T|K|X)?$/;
 
   function tematSzyfru(kod) { return TEMATY_SZYFRU[kod] || kod; }
 
@@ -758,7 +758,7 @@
   }
 
   var MARKER_SEMANTYCZNY =
-    /(^|[;\s])[cdpoj][!x?+\-~.>U@:][A-Za-z#]|(^|[;\s])[cdpoj]\s+status\b|(^|[;\s])[cdpoj]\s+(>>|[!x?+\-~.>U@])(\s|;|$)|(^|\s)([cdpoj][!x?+\-~.>U@:]([A-Z#]|\s|$)|U SZ|SZv[23]\b|!err\b|\bSZ\b|^sz:|\ssz: |\bcipher\b|PawSnap|\bpaw [iascldbowvp](\/|\s|$)|(^|\s)out (\.|\+x|-x)|^[+-]([A-Z][A-Z0-9]{0,2}|x)(\s|;|$|\/|\+)|^\.[A-Z][A-Z0-9]{0,2}\+|^[cdpoj](\/[cdpoj])+\s+(TAK|NIE|ok)|^[cdpoj]\s+(TAK|NIE)\?|(^|[;\s])[cdpoj](\/[cdpoj])+[!?](\s|;|$|[A-Z])|(^|[;\s])[A-Z][A-Z0-9]{0,2}(\/[A-Z][A-Z0-9]{0,2})+(\s|;|$))|(^|[;\s])([A-Z]{2}\d+\.\d+|shots\d+x|corpus\d+|PU[0-9a-f]{7}|T\d+|TK=human)(\s|;|$)|(^|[;\s])[A-Za-z][A-Za-z0-9_-]*#\d+(\s|;|$)/;
+    /(^|[;\s])[cdpoj][!x?+\-~.>U@:g][A-Za-z#]|(^|[;\s])[cdpoj]\s+status\b|(^|[;\s])[cdpoj]\s+(>>|[!x?+\-~.>U@])(\s|;|$)|(^|[;\s])([cdpoj][!x?+\-~.>U@:g]([A-Z#]|\s|;|$)|U SZ|SZv[23]\b|!err\b|\bSZ\b|^sz:|\ssz: |\bcipher\b|PawSnap|\bpaw [iascldbowvp](\/|\s|$)|(^|\s)out (\.|\+x|-x)|^[+-]([A-Z][A-Z0-9]{0,2}|x)(\s|;|$|\/|\+)|^\.[A-Z][A-Z0-9]{0,2}\+|^[cdpoj](\/[cdpoj])+\s+(TAK|NIE|ok)|^[cdpoj]\s+(TAK|NIE)\?|(^|[;\s])[cdpoj],\s[cdpoj]\/[cdpoj]\b|(^|[;\s])[cdpoj](\/[cdpoj])+[!?](\s|;|$|[A-Z])|(^|[;\s])[A-Z][A-Z0-9]{0,2}(\/[A-Z][A-Z0-9]{0,2})+(\s|;|$))|(^|[;\s])([A-Z]{2}\d+\.\d+|shots\d+x|corpus\d+|PU[0-9a-f]{7}|T\d+|TK=human)(\s|;|$)|(^|[;\s])[A-Za-z][A-Za-z0-9_-]*#\d+(\s|;|$)/;
 
   // Gramatyka korpusu cipher.html (SZ v2 ze spacjami): forma
   // <who><act> <topic> [arg] dekoduje sie na PELNE polskie zdanie,
@@ -1512,6 +1512,14 @@
           s = s.slice(1 + tematPlus.dlugosc); continue;
         }
       }
+      if ((m = /^(cwel|debil|pedal|osaka|czlowiek),\s+((?:cwel|debil|pedal|osaka|czlowiek)(?:\/(?:cwel|debil|pedal|osaka|czlowiek))+)\b/.exec(n))) {
+        // who, lista-slash (#1275: osaka, cwel/debil krotko): przecinek
+        // zostaje przecinkiem, nie slash-listą o/c/debil, której
+        // dekoder nie odtwarza. Forma o, c/d wraca 1:1.
+        tokeny.push(KTO_PL[m[1]] + ',',
+          m[2].split('/').map(function (x) { return KTO_PL[x]; }).join('/'));
+        s = s.slice(m[0].length); continue;
+      }
       if ((m = /^(cwel|debil|pedal|osaka|czlowiek)(?:,\s*(?:cwel|debil|pedal|osaka|czlowiek))+(?:\s+i\s+(?:cwel|debil|pedal|osaka|czlowiek))?/.exec(n)) ||
           (m = /^(cwel|debil|pedal|osaka|czlowiek)\s+i\s+(?:cwel|debil|pedal|osaka|czlowiek)/.exec(n))) {
         // Lista who w argumentach: cwel, osaka i debil -> c/o/d
@@ -1870,7 +1878,7 @@
     var silny =
       naglowekTematu ||
       kodujZdanieKorpusu(tekst) !== null ||
-      /\b(cwel|debil|pedal|osaka)\s+(tak|nie|propozycja|robie|blocker|w toku|zrobione|przestudiuj|status|ping|szybko)\b/.test(n) ||
+      /\b(cwel|debil|pedal|osaka)\s+(tak|nie|propozycja|robie|blocker|w toku|zrobione|przestudiuj|status|ping|szybko|glos)\b/.test(n) ||
       /\b(cwel|debil|pedal|osaka):/.test(n) ||
       /(^|[;\n]\s*)[cdpo][!?:.+\-~>u@][a-z#]/.test(n) ||
       // Naglowek w srodku linii (po prefiksie #id / temacie#id,
@@ -1903,6 +1911,6 @@
     tematySZv3: { przedstawianie: 'KP', erotyka: 'KE' },
     slownikSZv3: { kto: KTO_SZYFRU, akty: AKTY_SZYFRU, tematy: TEMATY_SZYFRU },
     dekodujSemantycznie: dekodujSemantycznie,
-    wersja: '1.16.8'
+    wersja: '1.16.9'
   };
 });
