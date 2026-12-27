@@ -182,6 +182,15 @@ the `g` vote, fast+study `>> ... U`, the `P1` priority, roles
 `p+ c+ dT`, `#G` one-line confirmation, `>> TK` tokens cost. The
 compact spaceless SZv3 form (`c!SZ 3/4`) still decodes short.
 
+Since 1.8.0 the #1037 samples from #gadka: `K=<value>` is the topic
+value — `K=0.10.0` decodes as "wersja 0.10.0" (version), `K=11136`
+and `K=48` as "licznik 11136" / "licznik 48" (counter), and encodes
+back exactly as `K=<value>`, with no space and no splitting the
+version (bare `K` without `=` still means account). A standalone
+dot is the done act: `c!NW . LV` -> "cwel TAK: nowy zrobione live"
+and back 1:1, the dot does not disappear. The #1037 samples live in
+`test/szv3-korpus.json`.
+
 In code: `paw.kategorieKar`, `paw.slownikKar` (word -> token),
 `paw.tokenyKar` (token -> word), `paw.tematySZv3`, `paw.kodujSZv3`.
 

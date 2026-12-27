@@ -182,6 +182,14 @@ Gramatyka korpusu: głosowanie TAK/NIE z ułamkiem głosów, blocker
 linijką na gadce, `>> TK` = tokeny kosztują, bez elaboratów. Zwarta
 forma SZv3 bez spacji (`c!SZ 3/4`) nadal dekoduje się krótko.
 
+Od 1.8.0 próbki #1037 z #gadka: `K=<wartość>` to wartość tematu —
+`K=0.10.0` dekoduje się jako „wersja 0.10.0”, a `K=11136` i `K=48`
+jako „licznik 11136” / „licznik 48”, i koduje z powrotem dokładnie
+jako `K=<wartość>`, bez spacji i bez rozbijania wersji (samo `K` bez
+`=` nadal znaczy konto). Samodzielna kropka to akt zrobione:
+`c!NW . LV` → „cwel TAK: nowy zrobione live” i z powrotem 1:1,
+kropka nie znika. Próbki #1037 są w `test/szv3-korpus.json`.
+
 W kodzie: `paw.kategorieKar`, `paw.slownikKar` (słowo → token),
 `paw.tokenyKar` (token → słowo), `paw.tematySZv3`, `paw.kodujSZv3`,
 `paw.slownikSZv3` (kto/akty/tematy), `paw.dekodujSemantycznie`,

@@ -513,6 +513,17 @@
     } else if ((m = /^(!|x|g|\?|\+|-|~|ok)=(.+)$/.exec(token))) {
       wynik = 'akt ' + m[1] + ' = ' +
         (FRAGMENTY_SZYFRU[m[2]] || AKTY_SZYFRU[m[1]] || m[2]);
+    } else if (token === '.') {
+      // Samodzielna kropka (#1037: c!NW . LV) to akt zrobione i ma
+      // wracac jako kropka, nie znikac ani sklejac sie z tematem.
+      wynik = 'zrobione';
+    } else if ((m = /^K=(.+)$/.exec(token))) {
+      // K= to wartosc tematu (semantyka cwela, #1037): K=0.10.0 to
+      // wersja, K=11136 i K=48 to liczniki. Samo K bez = zostaje
+      // tematem konto (np. +PH K, GH MG K @).
+      wynik = /^\d+\.\d+\.\d+/.test(m[1]) ? 'wersja ' + m[1]
+        : /^\d+$/.test(m[1]) ? 'licznik ' + m[1]
+        : 'wartość tematu ' + m[1];
     } else if ((m = /^([cdpoj])!TAK$/.exec(token))) {
       // o!TAK = jawny akt po who, tematy ida nastepnymi tokenami.
       wynik = KTO_SZYFRU[m[1]] + ' TAK';
@@ -1073,6 +1084,17 @@
       if ((m = /^\((?:[+-]?[A-Z][A-Z0-9]{0,2}|-x|ack|verbose|clean|added|removed|ok|!err)\)/.exec(s))) {
         s = s.slice(m[0].length); continue;
       }
+      if ((m = /^wersja\s+(\d+\.\d+\.\d+[^\s,;]*)/i.exec(s)) ||
+          (m = /^licznik\s+(\d+)\b/i.exec(s))) {
+        // Wartosc tematu wraca dokladnie jako K=<wartosc>, bez spacji
+        // i bez rozbijania wersji na czesci (#1037).
+        tokeny.push('K=' + m[1]); s = s.slice(m[0].length); continue;
+      }
+      if ((m = /^wartosc tematu:?\s+(\S+)/.exec(normPL(s)))) {
+        tokeny.push('K=' + s.slice(m[0].length - m[1].length, m[0].length)
+          .replace(/[,;]$/, ''));
+        s = s.slice(m[0].length); continue;
+      }
       if ((m = /^https?:\/\/\S+/.exec(s)) ||
           (m = /^#\d+(?:-#?\d+|\/#\d+)?/.exec(s)) ||
           (m = /^[A-Z][A-Z0-9]{0,2}=\S+/.exec(s)) ||
@@ -1440,6 +1462,6 @@
     tematySZv3: { przedstawianie: 'KP', erotyka: 'KE' },
     slownikSZv3: { kto: KTO_SZYFRU, akty: AKTY_SZYFRU, tematy: TEMATY_SZYFRU },
     dekodujSemantycznie: dekodujSemantycznie,
-    wersja: '1.7.0'
+    wersja: '1.8.0'
   };
 });

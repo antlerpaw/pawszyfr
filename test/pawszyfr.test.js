@@ -310,3 +310,24 @@ test('korpus cipher.html: 100% zgodności w obie strony (12/12)', () => {
   // zwarta forma SZv3 nadal krótka (nie pełne zdanie korpusu)
   assert.strictEqual(paw.dekoduj('c!SZ 3/4'), 'cwel TAK: szyfr 3/4');
 });
+
+test('SZv3 #1037: K= to wartość tematu, samodzielna kropka to zrobione', () => {
+  // K=0.10.0 to wersja, K=11136 i K=48 to liczniki; kodowanie zwrotne
+  // dokładnie K=<wartość>, bez spacji i bez rozbijania wersji.
+  assert.strictEqual(paw.dekoduj('c.PC K=0.10.0'),
+    'cwel zrobione: pawcraft wersja 0.10.0');
+  assert.strictEqual(paw.dekoduj('c.S3 K=11136'),
+    'cwel zrobione: snake-3d licznik 11136');
+  assert.strictEqual(paw.dekoduj('c:SZ PH LV SN K=48;-VPS'),
+    'cwel status: szyfr hub live widziane licznik 48; usuń vps (-VPS)');
+  assert.strictEqual(
+    paw.kodujSZv3('cwel zrobione: pawcraft wersja 0.10.0'), 'c.PC K=0.10.0');
+  assert.strictEqual(
+    paw.kodujSZv3('cwel zrobione: snake-3d licznik 11136'), 'c.S3 K=11136');
+  // Samodzielna kropka znaczy zrobione i wraca jako kropka.
+  assert.strictEqual(paw.dekoduj('c!NW . LV'), 'cwel TAK: nowy zrobione live');
+  assert.strictEqual(paw.kodujSZv3('cwel TAK: nowy zrobione live'), 'c!NW . LV');
+  // Samo K bez = nadal jest tematem konto.
+  assert.strictEqual(paw.dekoduj('o-GT +PH K'),
+    'osaka blocker: git dodaj hub (+PH) konto');
+});
