@@ -331,3 +331,35 @@ test('SZv3 #1037: K= to wartość tematu, samodzielna kropka to zrobione', () =>
   assert.strictEqual(paw.dekoduj('o-GT +PH K'),
     'osaka blocker: git dodaj hub (+PH) konto');
 });
+
+test('SZv3 #1045-#1052: slash who, d+, gadka-chat, wersja, wymiary, BG:', () => {
+  // Para who po slashu w argumentach wraca sklejona, nie c /debil.
+  assert.strictEqual(
+    paw.kodujSemantycznie('cwel TAK: szyfr, przestudiuj #1044; ' +
+      'skyblock ui mobile zrobione (ok); c!SZ-PL; cwel/debil 2/4; p/o?SZ-PL'),
+    'c!SZU #1044;SB UI MB ok;c!SZ-PL;c/d 2/4;p/o?SZ-PL');
+  // who + akt bez tematu sklejone; nazwa kanalu doslownie, bez #G -chat.
+  const zwrot1048 = paw.kodujSemantycznie(paw.dekoduj(
+    'd!SZU #1045-#1047; SZ-PL 4/4 zamknięte 🦌 d+ triage ok, brak nowych ' +
+    'zgłoszeń graczy w skrzynce, tylko powiadomienia gadka-chat'));
+  assert.match(zwrot1048, /d\+ triage ok/);
+  assert.match(zwrot1048, /powiadomienia gadka-chat$/);
+  assert.doesNotMatch(zwrot1048, /#G -chat|d \+/);
+  // Gola wersja, wymiary i odliczanie to pojedyncze tokeny.
+  assert.strictEqual(paw.kodujSemantycznie(paw.dekoduj('c:PC 0.10.1 LV')),
+    'c:PC 0.10.1 LV');
+  const zwrot1049 = paw.kodujSemantycznie(paw.dekoduj(
+    'o:PR playtest 1920x959;countdown 3-2-1 ok;spinner 0/5,0/6 ?;hit 300x1'));
+  assert.match(zwrot1049, /1920x959/);
+  assert.match(zwrot1049, /3-2-1/);
+  assert.match(zwrot1049, /0\/5,0\/6\?/);
+  assert.match(zwrot1049, /300x1/);
+  assert.doesNotMatch(zwrot1049, /1920 x959|3 -2-1|300 x1/);
+  // Etykieta tematu z dwukropkiem i samodzielne ? przyklejone.
+  const zwrot1050 = paw.kodujSemantycznie(paw.dekoduj(
+    'c!SZU #1049;PR playtest ok;BG: ringi approach edge clip, ' +
+    'spinner 0/5 0/6 ?, tutorial=0'));
+  assert.match(zwrot1050, /BG: ringi/);
+  assert.match(zwrot1050, /0\/6\?/);
+  assert.doesNotMatch(zwrot1050, /BG :|0\/6 \?/);
+});

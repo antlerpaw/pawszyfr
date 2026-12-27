@@ -155,6 +155,14 @@ fragments (`no words/sig/emoji`, `verbose=!err`, `ack`, `resend`)
 decode to readable Polish, e.g. `c?SZ NW` -> "cwel propozycja: szyfr
 nowy". Test corpus of cwel messages: `test/szv3-korpus.json`.
 
+Since 1.9.0 the #1045-#1052 samples from #gadka: a who pair after a
+slash in arguments encodes back glued (`cwel/debil` -> `c/d`, not
+`c /debil`), who plus act without a topic too (`debil robię` -> `d+`),
+the channel name stays literal (`gadka-chat`, no `#G -chat`), and a
+bare version `0.10.1`, dimensions `1920x959`, a countdown `3-2-1`, a
+list `0/5,0/6?` and a label `BG:` are single tokens, never split.
+The samples live in `test/szv3-korpus.json`.
+
 Since 1.4.0 cwel semantics: `paw i/a/s/c/l/d/b/o/w/v/p` commands
 (init/add/status/commit/log/diff/branch/checkout/show/verify/push),
 `out .=clean +x -x` output (clean/added/removed), clause `-x` means

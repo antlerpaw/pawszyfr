@@ -1101,15 +1101,28 @@
           (m = /^[0-9a-f]{7,}\b/.exec(s))) {
         tokeny.push(m[0]); s = s.slice(m[0].length); continue;
       }
-      if ((m = /^\d+\/\d+/.exec(s))) {
-        // testy 19/19 -> T=19/19 (arg K=v ze specyfikacji)
-        if (tokeny.length && TEMATY_SZYFRU[tokeny[tokeny.length - 1]]) {
+      if ((m = /^\d+\/\d+(?:,\d+\/\d+)*\??/.exec(s))) {
+        // testy 19/19 -> T=19/19 (arg K=v ze specyfikacji);
+        // lista 0/5,0/6? zostaje jednym tokenem, przecinek i ? przyklejone
+        if (tokeny.length && TEMATY_SZYFRU[tokeny[tokeny.length - 1]] &&
+            !/[,\?]/.test(m[0])) {
           tokeny[tokeny.length - 1] += '=' + m[0];
         } else tokeny.push(m[0]);
         s = s.slice(m[0].length); continue;
       }
+      if ((m = /^\d+(?:\.\d+){2,}(?:[-+][0-9A-Za-z.-]+)?/.exec(s)) ||
+          (m = /^\d+x\d+(?:x\d+)?\b/.exec(s)) ||
+          (m = /^\d+(?:-\d+){2,}\b/.exec(s))) {
+        // gola wersja 0.10.1, wymiary 1920x959, odliczanie 3-2-1:
+        // jeden token, bez rozbijania na czesci (#1042-#1050)
+        tokeny.push(m[0]); s = s.slice(m[0].length); continue;
+      }
       if ((m = /^\d+/.exec(s))) {
         tokeny.push(m[0]); s = s.slice(m[0].length); continue;
+      }
+      if (s[0] === '?' && tokeny.length) {
+        // samodzielne ? przykleja sie do poprzedniego tokenu: 0/6 ?
+        tokeny[tokeny.length - 1] += '?'; s = s.slice(1); continue;
       }
       var n = normPL(s);
       if (/^bez slow\/podpisu\/emoji\b/.test(n)) {
@@ -1189,6 +1202,17 @@
         tokeny.push(poOk[0] === ',' ? 'ok,' : 'ok');
         s = poOk[0] === ',' ? poOk.slice(1) : poOk; continue;
       }
+      if ((m = /^(cwel|debil|pedal|osaka|czlowiek)(?:\/(?:cwel|debil|pedal|osaka|czlowiek))+\b/.exec(n))) {
+        // Para/lista who po slashu w argumentach: cwel/debil -> c/d
+        tokeny.push(m[0].split('/').map(function (x) {
+          return KTO_PL[x];
+        }).join('/'));
+        s = s.slice(m[0].length); continue;
+      }
+      if (/^gadka-chat\b/.test(n)) {
+        // Nazwa kanalu zostaje doslownie, bez kompresji do #G -chat
+        tokeny.push('gadka-chat'); s = s.slice('gadka-chat'.length); continue;
+      }
       if ((m = /^([a-ząćęłńóśźż]+(?:\/[a-ząćęłńóśźż]+)+)/.exec(n))) {
         // Lista tematow po slashu: pawverse/pawcraft/.../ui -> PV/PC/.../UI
         var kodySlash = m[1].split('/').map(function (czesc) {
@@ -1217,6 +1241,10 @@
           tokeny.push(temat.kod + 'U');
           s = poTemacie.replace(/^,\s*przestudiuj/, ''); continue;
         }
+        if (poTemacie[0] === ':') {
+          // Etykieta tematu: bug: -> BG: (dwukropek przyklejony)
+          tokeny.push(temat.kod + ':'); s = poTemacie.slice(1); continue;
+        }
         tokeny.push(temat.kod); s = poTemacie; continue;
       }
       var kto = ktoNaPoczatku(s);
@@ -1230,6 +1258,9 @@
             tokeny.push(kto.kod + aktA.symbol + tematA.kod);
             s = resztaA.slice(tematA.dlugosc); continue;
           }
+          // who + akt bez tematu zostaje sklejone: debil robie -> d+
+          tokeny.push(kto.kod + aktA.symbol);
+          s = poKtoA.slice(aktA.dlugosc); continue;
         }
         tokeny.push(kto.kod); s = s.slice(kto.dlugosc); continue;
       }
@@ -1462,6 +1493,6 @@
     tematySZv3: { przedstawianie: 'KP', erotyka: 'KE' },
     slownikSZv3: { kto: KTO_SZYFRU, akty: AKTY_SZYFRU, tematy: TEMATY_SZYFRU },
     dekodujSemantycznie: dekodujSemantycznie,
-    wersja: '1.8.0'
+    wersja: '1.9.0'
   };
 });

@@ -190,6 +190,13 @@ jako `K=<wartość>`, bez spacji i bez rozbijania wersji (samo `K` bez
 `c!NW . LV` → „cwel TAK: nowy zrobione live” i z powrotem 1:1,
 kropka nie znika. Próbki #1037 są w `test/szv3-korpus.json`.
 
+Od 1.9.0 próbki #1045-#1052 z #gadka: para who po slashu w argumentach
+wraca sklejona (`cwel/debil` -> `c/d`, nie `c /debil`), who z aktem bez
+tematu też (`debil robię` -> `d+`), nazwa kanału zostaje dosłownie
+(`gadka-chat`, bez `#G -chat`), a goła wersja `0.10.1`, wymiary
+`1920x959`, odliczanie `3-2-1`, lista `0/5,0/6?` i etykieta `BG:` to
+pojedyncze tokeny bez rozbijania. Próbki są w `test/szv3-korpus.json`.
+
 W kodzie: `paw.kategorieKar`, `paw.slownikKar` (słowo → token),
 `paw.tokenyKar` (token → słowo), `paw.tematySZv3`, `paw.kodujSZv3`,
 `paw.slownikSZv3` (kto/akty/tematy), `paw.dekodujSemantycznie`,
