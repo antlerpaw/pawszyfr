@@ -426,6 +426,7 @@
     LK: 'link', NW: 'nowy', OL: 'stary', MD: 'tryb', EN: 'silnik', UI: 'ui',
     S3: 'snake-3d', PJ: 'puppygirl', BW: 'bedwars', SB: 'skyblock',
     PC: 'pawcraft', PL: 'pawlang', PN: 'pawnu', PO: 'pawos', SH: 'shell',
+    PV: 'pawverse',
     AM: 'aura', PR: 'rhythm', TO: 'templeos', BG: 'bug', MB: 'mobile',
     TK: 'tokeny', KP: 'kara przedstawiania się', KE: 'kara erotyki'
   };
@@ -512,6 +513,28 @@
     } else if ((m = /^(!|x|g|\?|\+|-|~|ok)=(.+)$/.exec(token))) {
       wynik = 'akt ' + m[1] + ' = ' +
         (FRAGMENTY_SZYFRU[m[2]] || AKTY_SZYFRU[m[1]] || m[2]);
+    } else if ((m = /^([cdpoj])!TAK$/.exec(token))) {
+      // o!TAK = jawny akt po who, tematy ida nastepnymi tokenami.
+      wynik = KTO_SZYFRU[m[1]] + ' TAK';
+    } else if ((m = /^([cdpoj](?:\/[cdpoj])+)([!?])$/.exec(token))) {
+      // Lista glosujacych z aktem: c/d/o! , c/o! , d/p?
+      wynik = m[1].split('/').map(function (w) {
+        return KTO_SZYFRU[w];
+      }).join('/') + (m[2] === '!' ? ' TAK' : ' propozycja');
+    } else if ((m = /^([cdpoj](?:\/[cdpoj])+)([!?])((?:[A-Z][A-Z0-9]{0,2})(?:\/[A-Z][A-Z0-9]{0,2})*)$/
+        .exec(token)) &&
+        m[3].split('/').every(function (k) { return TEMATY_SZYFRU[k]; })) {
+      // d/p?PC = lista who + akt + temat(y).
+      wynik = m[1].split('/').map(function (w) {
+        return KTO_SZYFRU[w];
+      }).join('/') + (m[2] === '!' ? ' TAK: ' : ' propozycja: ') +
+        m[3].split('/').map(tematSzyfru).join('/');
+    } else if ((m = /^([cdpoj])([!?])((?:[A-Z][A-Z0-9]{0,2})(?:\/[A-Z][A-Z0-9]{0,2})+)$/
+        .exec(token)) &&
+        m[3].split('/').every(function (k) { return TEMATY_SZYFRU[k]; })) {
+      // c?PC/UI/MD/PL = who + akt + lista tematow po slashu.
+      wynik = KTO_SZYFRU[m[1]] + ' ' + AKTY_SZYFRU[m[2]] + ': ' +
+        m[3].split('/').map(tematSzyfru).join('/');
     } else if ((m = /^([cdpoj])([!x?+\-~.>U@:])([A-Z][A-Z0-9]{0,2})U$/.exec(token)) &&
         TEMATY_SZYFRU[m[3]]) {
       wynik = KTO_SZYFRU[m[1]] + ' ' + AKTY_SZYFRU[m[2]] + ': ' +
@@ -530,6 +553,11 @@
     } else if ((m = /^([A-Z][A-Z0-9]{0,2}|#G)=(.+)$/.exec(token)) &&
         TEMATY_SZYFRU[m[1]]) {
       wynik = tematSzyfru(m[1]) + ' ' + m[2];
+    } else if ((m = /^((?:[A-Z][A-Z0-9]{0,2})(?:\/[A-Z][A-Z0-9]{0,2})+)$/
+        .exec(token)) &&
+        m[1].split('/').every(function (k) { return TEMATY_SZYFRU[k]; })) {
+      // PV/PC/PL/PR/MD/UI = lista tematow, kazdy dekodowany.
+      wynik = m[1].split('/').map(tematSzyfru).join('/');
     } else if ((m = /^([A-Z][A-Z0-9]{0,2})\/(.+)$/.exec(token)) &&
         TEMATY_SZYFRU[m[1]]) {
       wynik = tematSzyfru(m[1]) + ': ' + m[2];
@@ -606,7 +634,7 @@
   }
 
   var MARKER_SEMANTYCZNY =
-    /(^|\s)([cdpoj][!x?+\-~.>U@:]([A-Z#]|\s|$)|U SZ|SZv[23]\b|!err\b|\bSZ\b|\bcipher\b|PawSnap|\bpaw [iascldbowvp](\/|\s|$)|(^|\s)out (\.|\+x|-x)|^[+-]([A-Z][A-Z0-9]{0,2}|x)(\s|;|$|\/|\+)|^\.[A-Z][A-Z0-9]{0,2}\+|^[cdpoj](\/[cdpoj])+\s+(TAK|NIE)|^[cdpoj]\s+(TAK|NIE)\?)/;
+    /(^|\s)([cdpoj][!x?+\-~.>U@:]([A-Z#]|\s|$)|U SZ|SZv[23]\b|!err\b|\bSZ\b|\bcipher\b|PawSnap|\bpaw [iascldbowvp](\/|\s|$)|(^|\s)out (\.|\+x|-x)|^[+-]([A-Z][A-Z0-9]{0,2}|x)(\s|;|$|\/|\+)|^\.[A-Z][A-Z0-9]{0,2}\+|^[cdpoj](\/[cdpoj])+\s+(TAK|NIE|ok)|^[cdpoj]\s+(TAK|NIE)\?|(^|[;\s])[cdpoj](\/[cdpoj])+[!?](\s|;|$|[A-Z])|(^|[;\s])[A-Z][A-Z0-9]{0,2}(\/[A-Z][A-Z0-9]{0,2})+(\s|;|$))/;
 
   // Gramatyka korpusu cipher.html (SZ v2 ze spacjami): forma
   // <who><act> <topic> [arg] dekoduje sie na PELNE polskie zdanie,
@@ -1133,9 +1161,41 @@
       if (/^nie\s*(\(-x\)|$|[,;])/.test(n)) {
         tokeny.push('-x'); s = s.slice(3); continue;
       }
+      if (/^zrobione \(ok\)/.test(n)) {
+        // ok wraca jako ok, nie jako akt kropki; przecinek zachowany.
+        var poOk = s.slice('zrobione (ok)'.length);
+        tokeny.push(poOk[0] === ',' ? 'ok,' : 'ok');
+        s = poOk[0] === ',' ? poOk.slice(1) : poOk; continue;
+      }
+      if ((m = /^([a-ząćęłńóśźż]+(?:\/[a-ząćęłńóśźż]+)+)/.exec(n))) {
+        // Lista tematow po slashu: pawverse/pawcraft/.../ui -> PV/PC/.../UI
+        var kodySlash = m[1].split('/').map(function (czesc) {
+          var tSlash = tematNaPoczatku(czesc);
+          return tSlash && tSlash.dlugosc === czesc.length ? tSlash.kod : null;
+        });
+        if (kodySlash.every(Boolean)) {
+          tokeny.push(kodySlash.join('/')); s = s.slice(m[1].length); continue;
+        }
+      }
+      if ((m = /^(cwel|debil|pedal|osaka|czlowiek)(?:,\s*(?:cwel|debil|pedal|osaka|czlowiek))+(?:\s+i\s+(?:cwel|debil|pedal|osaka|czlowiek))?/.exec(n)) ||
+          (m = /^(cwel|debil|pedal|osaka|czlowiek)\s+i\s+(?:cwel|debil|pedal|osaka|czlowiek)/.exec(n))) {
+        // Lista who w argumentach: cwel, osaka i debil -> c/o/d
+        var kodyKto = m[0].split(/,|\si\s/).map(function (x) {
+          return KTO_PL[x.trim()];
+        });
+        if (kodyKto.length >= 2 && kodyKto.every(Boolean)) {
+          tokeny.push(kodyKto.join('/')); s = s.slice(m[0].length); continue;
+        }
+      }
       var temat = tematNaPoczatku(s);
       if (temat) {
-        tokeny.push(temat.kod); s = s.slice(temat.dlugosc); continue;
+        var poTemacie = s.slice(temat.dlugosc);
+        if (/^,\s*przestudiuj\b/.test(normPL(poTemacie))) {
+          // szyfr, przestudiuj -> SZU (temat + akt U w jednym tokenie)
+          tokeny.push(temat.kod + 'U');
+          s = poTemacie.replace(/^,\s*przestudiuj/, ''); continue;
+        }
+        tokeny.push(temat.kod); s = poTemacie; continue;
       }
       var kto = ktoNaPoczatku(s);
       if (kto) {
@@ -1229,14 +1289,32 @@
       var legacy = m[1].replace(/\s*=\s*[^\s()]+\s*\(([A-Z][A-Z0-9]{0,2})\)/g, '=$1');
       return 'legacy ' + legacy;
     }
-    // Lista who + jawny akt: cwel, debil i osaka TAK -> c/d/o TAK
+    // Lista who po slashu + akt: cwel/debil/osaka TAK -> c/d/o!
+    // cwel/debil propozycja: pawcraft -> d/p?PC (kolejnosc zachowana)
     var n = normPL(s);
-    var listaKto = /^(cwel|debil|pedal|osaka|czlowiek)(?:,\s*(?:cwel|debil|pedal|osaka|czlowiek))*(?:\s+i\s+(?:cwel|debil|pedal|osaka|czlowiek))?\s+(tak\?|nie\?|tak|nie)$/
+    var listaSlash = /^(cwel|debil|pedal|osaka|czlowiek)(?:\/(?:cwel|debil|pedal|osaka|czlowiek))+\s+(tak|nie|propozycja)(?::\s*(.+))?$/
+      .exec(n);
+    if (listaSlash) {
+      var kodySlashKto = n.slice(0, n.indexOf(' ')).split('/')
+        .map(function (x) { return KTO_PL[x]; });
+      var aktSlash = listaSlash[2] === 'tak' ? '!'
+        : listaSlash[2] === 'nie' ? 'x' : '?';
+      if (!listaSlash[3]) return kodySlashKto.join('/') + aktSlash;
+      var argsSlash = kodujArgumentyPL(
+        s.slice(s.length - listaSlash[3].length));
+      return kodySlashKto.join('/') + aktSlash +
+        (argsSlash.length ? argsSlash.join(' ') : '');
+    }
+    // Lista who + jawny akt: cwel, debil i osaka TAK -> c/d/o TAK
+    // cwel, debil i pedał zrobione (ok) -> c/d/p ok
+    var listaKto = /^(cwel|debil|pedal|osaka|czlowiek)(?:,\s*(?:cwel|debil|pedal|osaka|czlowiek))*(?:\s+i\s+(?:cwel|debil|pedal|osaka|czlowiek))?\s+(tak\?|nie\?|tak|nie|zrobione \(ok\))$/
       .exec(n);
     if (listaKto && (s.indexOf(',') !== -1 || /\si\s/.test(n))) {
-      var ktoLista = n.replace(/\s+(tak\?|nie\?|tak|nie)$/, '')
+      var ktoLista = n.replace(/\s+(tak\?|nie\?|tak|nie|zrobione \(ok\))$/, '')
         .split(/,|\si\s/).map(function (x) { return KTO_PL[x.trim()]; });
-      return ktoLista.join('/') + ' ' + listaKto[listaKto.length - 1].toUpperCase();
+      var aktLista = listaKto[listaKto.length - 1];
+      return ktoLista.join('/') + ' ' +
+        (aktLista === 'zrobione (ok)' ? 'ok' : aktLista.toUpperCase());
     }
     // Pojedynczy who + TAK?/NIE? zachowuje niepewnosc: pedal TAK? -> p TAK?
     var kto = ktoNaPoczatku(s);
@@ -1250,8 +1328,23 @@
         if (!reszta) return naglowek;
         var temat = tematNaPoczatku(reszta);
         if (temat) {
-          var args = kodujArgumentyPL(reszta.slice(temat.dlugosc));
-          return naglowek + temat.kod + (args.length ? ' ' + args.join(' ') : '');
+          var poTemacieK = reszta.slice(temat.dlugosc);
+          // Lista tematow w naglowku: propozycja: pawcraft/ui/... -> ?PC/UI/...
+          var kodyNaglowka = [temat.kod];
+          while (poTemacieK[0] === '/') {
+            var tNag = tematNaPoczatku(poTemacieK.slice(1));
+            if (!tNag) break;
+            kodyNaglowka.push(tNag.kod);
+            poTemacieK = poTemacieK.slice(1 + tNag.dlugosc);
+          }
+          var args = kodujArgumentyPL(poTemacieK);
+          // szyfr, przestudiuj w naglowku -> SZU, nie SZ U
+          if (kodyNaglowka.length === 1 && args[0] === 'U') {
+            return naglowek + temat.kod + 'U' +
+              (args.length > 1 ? ' ' + args.slice(1).join(' ') : '');
+          }
+          return naglowek + kodyNaglowka.join('/') +
+            (args.length ? ' ' + args.join(' ') : '');
         }
         var args2 = kodujArgumentyPL(reszta);
         return naglowek + (args2.length ? ' ' + args2.join(' ') : '');
@@ -1285,7 +1378,7 @@
       var klauzule = chroniony.split(';').map(function (klauzula) {
         klauzula = klauzula.replace(/\u0001/g, ';');
         // Podklauzule po przecinku: bez X, zrobione: A+B -> -X .A+B
-        var pod = klauzula.split(/,\s+(?=(?:zrobione|bez|dodaj|usuń|usun|TAK|NIE|propozycja|robię|robie|blocker|w toku|przestudiuj|status|ping|szybko)[:\s])/);
+        var pod = klauzula.split(/,\s+(?=(?:zrobione|bez|dodaj|usuń|usun|TAK|NIE|propozycja|robię|robie|blocker|w toku|status|ping|szybko)[:\s])/);
         return pod.map(kodujKlauzulePL).filter(Boolean).join(' ');
       }).filter(Boolean);
       // Dluga klauzula dzieli sie na tokenach, zeby trzymac limit linii.
@@ -1347,6 +1440,6 @@
     tematySZv3: { przedstawianie: 'KP', erotyka: 'KE' },
     slownikSZv3: { kto: KTO_SZYFRU, akty: AKTY_SZYFRU, tematy: TEMATY_SZYFRU },
     dekodujSemantycznie: dekodujSemantycznie,
-    wersja: '1.6.0'
+    wersja: '1.7.0'
   };
 });
