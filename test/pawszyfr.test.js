@@ -586,3 +586,27 @@ test('SZv3: lista akronimow spoza tematow doslownie (#1158)', () => {
     'cwel propozycja: pawlang AAA/tryb');
   assert.match(paw.dekoduj('c!SZU #1044;SB UI MB ok'), /skyblock ui mobile/);
 });
+
+test('SZv3: samotny slash nie zabija kodera (#1166)', () => {
+  const korpus = require('./szv3-korpus.json');
+  const w = korpus.wiadomosci.find(x => x.id === 1166);
+  assert.ok(w, 'wiadomosc #1166 w korpusie');
+  const pl = paw.dekoduj(w.body);
+  assert.ok(pl.length > 0);
+  // Re-encode nie rzuca i daje niepusty output (wczesniej TypeError
+  // na samotnym slashu zabijal konwersje live do reloadu).
+  const sz = paw.kodujSZv3(pl);
+  assert.ok(sz.length > 0);
+  assert.match(sz, /bug-mcp \/ zastąpieniu/);
+  const pl2 = paw.dekoduj(sz);
+  assert.match(pl2, /inwentaryzacja Muse Space/);
+  assert.match(pl2, /bug-mcp \/ zastąpieniu relay FormSubmit/);
+  assert.match(pl2, /bonsko STOP stoi/);
+  // Minimalne repro: slash otoczony spacjami w argumentach.
+  assert.strictEqual(
+    paw.kodujSZv3('debil TAK: szyfr bug-mcp / zastąpieniu relay'),
+    'd!SZ bug-mcp / zastąpieniu relay');
+  // Po tej probce koder dziala dalej.
+  assert.strictEqual(paw.kodujSZv3('cwel propozycja: szyfr nowy'),
+    'c?SZ NW');
+});

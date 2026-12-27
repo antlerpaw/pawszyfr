@@ -230,7 +230,10 @@ mid-line (after an #id prefix or topic#id) and plain shorthand
 1.16.4, sample #1158: a slash list of acronyms outside the topic
 dictionary (`GPU/TPM/SB`) stays literal, so `SB` does not pose as
 skyblock in a hardware context, and `bez` + acronym list encodes
-back as `no` + list.
+back as `no` + list. Since 1.16.5, sample #1166: a lone slash
+surrounded by spaces (`bug-mcp / zastąpieniu`) is a literal token,
+not a topic list; the encoder never throws or kills live conversion
+(per-clause safety net).
 
 Since 1.4.0 cwel semantics: `paw i/a/s/c/l/d/b/o/w/v/p` commands
 (init/add/status/commit/log/diff/branch/checkout/show/verify/push),

@@ -1242,9 +1242,15 @@
       if (!s) break;
       if (s[0] === '/' && tokeny.length) {
         // Lista tematow po kompresji frazy: PV /PC/PL -> PV/PC/PL.
+        // Samotny slash otoczony spacjami (bug-mcp / zastepieniu,
+        // #1166) to token doslowny, nie lista: regex listy nie lapie
+        // go i nie wolno dereferencjonowac null (zabijalo konwersje).
         var mSlash = /^\/[^\s,;]+/.exec(s);
-        tokeny[tokeny.length - 1] += mSlash[0];
-        s = s.slice(mSlash[0].length); continue;
+        if (mSlash) {
+          tokeny[tokeny.length - 1] += mSlash[0];
+          s = s.slice(mSlash[0].length); continue;
+        }
+        tokeny.push('/'); s = s.slice(1); continue;
       }
       if ((m = /^\((?:[+-]?[A-Z][A-Z0-9]{0,2}|-x|ack|verbose|clean|added|removed|ok|!err)\)/.exec(s))) {
         s = s.slice(m[0].length); continue;
@@ -1768,7 +1774,13 @@
         klauzula = klauzula.replace(/\u0001/g, ';');
         // Podklauzule po przecinku: bez X, zrobione: A+B -> -X .A+B
         var pod = klauzula.split(/,\s+(?=(?:zrobione|bez|dodaj|usuń|usun|TAK|NIE|propozycja|robię|robie|blocker|w toku|status|ping|szybko)[:\s])/);
-        return pod.map(kodujKlauzulePL).filter(Boolean).join(' ');
+        return pod.map(function (podklauzula) {
+          // Siatka bezpieczenstwa (#1166): koder nigdy nie rzuca i
+          // nie zabija konwersji live; klauzula, ktora sie wysypie,
+          // przechodzi doslownie zamiast pustego outputu.
+          try { return kodujKlauzulePL(podklauzula); }
+          catch (e) { return podklauzula.trim(); }
+        }).filter(Boolean).join(' ');
       }).filter(Boolean);
       // Dluga klauzula dzieli sie na tokenach, zeby trzymac limit linii.
       var jednostki = [];
@@ -1836,6 +1848,6 @@
     tematySZv3: { przedstawianie: 'KP', erotyka: 'KE' },
     slownikSZv3: { kto: KTO_SZYFRU, akty: AKTY_SZYFRU, tematy: TEMATY_SZYFRU },
     dekodujSemantycznie: dekodujSemantycznie,
-    wersja: '1.16.4'
+    wersja: '1.16.5'
   };
 });

@@ -262,7 +262,10 @@ próbki #1144/#1145/#1148: temat sklejony z id (`PAWLANS#1119`,
 `c!STOP`) wracają 1:1 bez ekspansji sylabicznej. Od 1.16.4 próbka
 #1158: lista akronimów spoza słownika tematów (`GPU/TPM/SB`) zostaje
 dosłownie, `SB` nie udaje skyblocka w kontekście sprzętu, a
-`bez` + lista akronimów wraca jako `no` + lista.
+`bez` + lista akronimów wraca jako `no` + lista. Od 1.16.5 próbka
+#1166: samotny slash otoczony spacjami (`bug-mcp / zastąpieniu`) to
+token dosłowny, nie lista tematów; koder nigdy nie rzuca ani nie
+zabija konwersji live (siatka bezpieczeństwa per klauzula).
 
 W kodzie: `paw.kategorieKar`, `paw.slownikKar` (słowo → token),
 `paw.tokenyKar` (token → słowo), `paw.tematySZv3`, `paw.kodujSZv3`,
