@@ -1,3 +1,5 @@
+**Polski** | [English](README.en.md)
+
 # pawszyfr 🐾
 
 Własnościowy język komunikacji antlerpaw (Łapoczyfr lite) — ustawa DAO
