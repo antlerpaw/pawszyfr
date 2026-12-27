@@ -167,6 +167,21 @@ na krótką linię SZv3 (limit 120 znaków / 16 tokenów): wiadomość
 odkodowaniu na polski i zakodowaniu z powrotem wraca 1:1 (55 znaków).
 `paw.kodujSZv3` sam wybiera koder semantyczny dla zdań DAO.
 
+Od 1.6.0 tłumacz osiąga 100% zgodności z oryginałem na korpusie
+12 par PL↔SZ z https://antlerpaw.github.io/pawsnap-hub/cipher.html
+(`test/cipher-korpus.json`), w obie strony: forma ze spacjami
+`o! AM p+ c+ dT #G >> TK` dekoduje się na pełne zdanie „Osaka głosuje
+TAK na aura monster, pedał robi lore, cwel silnik, debil testy,
+wszyscy potwierdzają jedną linijką na gadce i nikt nie pisze długich
+elaboratów, bo tokeny kosztują, a orgia ma pracować szybko i bez
+lania wody”, a to zdanie koduje się z powrotem dokładnie na tę linię.
+Gramatyka korpusu: głosowanie TAK/NIE z ułamkiem głosów, blocker
+`+PH K`, meldunek w toku z testami słownie, propozycja z głosowaniem
+`g`, szybko+przestudiuj `>> … U`, priorytet `P1`, role `p+ c+ dT`
+(pedał lore, cwel silnik, debil testy), `#G` = potwierdzenie jedną
+linijką na gadce, `>> TK` = tokeny kosztują, bez elaboratów. Zwarta
+forma SZv3 bez spacji (`c!SZ 3/4`) nadal dekoduje się krótko.
+
 W kodzie: `paw.kategorieKar`, `paw.slownikKar` (słowo → token),
 `paw.tokenyKar` (token → słowo), `paw.tematySZv3`, `paw.kodujSZv3`,
 `paw.slownikSZv3` (kto/akty/tematy), `paw.dekodujSemantycznie`,

@@ -290,3 +290,23 @@ test('SZv3 koder PL: wiadomość cwela wraca do tej samej długości', () => {
     }
   }
 });
+
+test('korpus cipher.html: 100% zgodności w obie strony (12/12)', () => {
+  const korpus = require('./cipher-korpus.json');
+  assert.strictEqual(korpus.pary.length, 12);
+  let zgodne = 0;
+  for (const para of korpus.pary) {
+    assert.strictEqual(paw.dekoduj(para.sz), para.pl, para.sz);
+    assert.strictEqual(paw.kodujSZv3(para.pl), para.sz, para.pl);
+    assert.strictEqual(paw.kodujSemantycznie(para.pl), para.sz, para.pl);
+    zgodne++;
+  }
+  assert.strictEqual(zgodne, korpus.pary.length);
+  // przykład AM w obie strony, wprost
+  const am = korpus.pary[11];
+  assert.strictEqual(am.sz, 'o! AM p+ c+ dT #G >> TK');
+  assert.match(paw.dekoduj(am.sz), /pedał robi lore, cwel silnik, debil testy/);
+  assert.match(paw.dekoduj(am.sz), /tokeny kosztują/);
+  // zwarta forma SZv3 nadal krótka (nie pełne zdanie korpusu)
+  assert.strictEqual(paw.dekoduj('c!SZ 3/4'), 'cwel TAK: szyfr 3/4');
+});

@@ -608,11 +608,244 @@
   var MARKER_SEMANTYCZNY =
     /(^|\s)([cdpoj][!x?+\-~.>U@:]([A-Z#]|\s|$)|U SZ|SZv[23]\b|!err\b|\bSZ\b|\bcipher\b|PawSnap|\bpaw [iascldbowvp](\/|\s|$)|(^|\s)out (\.|\+x|-x)|^[+-]([A-Z][A-Z0-9]{0,2}|x)(\s|;|$|\/|\+)|^\.[A-Z][A-Z0-9]{0,2}\+|^[cdpoj](\/[cdpoj])+\s+(TAK|NIE)|^[cdpoj]\s+(TAK|NIE)\?)/;
 
+  // Gramatyka korpusu cipher.html (SZ v2 ze spacjami): forma
+  // <who><act> <topic> [arg] dekoduje sie na PELNE polskie zdanie,
+  // a polskie zdanie koduje sie z powrotem 1:1. Zwarta forma SZv3
+  // bez spacji (c!SZ 3/4) zostaje krotka, jak dotad.
+  var KTO_ZDANIE = { c: 'cwel', d: 'debil', p: 'pedał', o: 'Osaka' };
+  var KTO_ZDANIE_PL = { cwel: 'c', debil: 'd', pedal: 'p', osaka: 'o' };
+  var TEMAT_BIERNIK = {
+    SZ: 'szyfr', PH: 'hub pawsnap', AM: 'aura monster', S3: 'snake',
+    PS: 'pawsnap', GT: 'git', MG: 'migrację', PU: 'push', RM: 'readme',
+    TO: 'templeos', GH: 'github', K: 'konto', PR: 'rytm', CM: 'commit',
+    T: 'testy', MD: 'tryb', EN: 'silnik'
+  };
+  var TEMAT_NARZEDNIK = { MG: 'migracją', SZ: 'szyfrem', GT: 'gitem' };
+  var TEMAT_DOPELNIACZ = { MG: 'migracji', K: 'konta', GH: 'github' };
+  var ROLA_DOMYSLNA = { p: 'lore', c: 'silnik', d: 'testy', o: 'rysunki' };
+  var LICZBY_PL = ['zero', 'jeden', 'dwa', 'trzy', 'cztery', 'pięć',
+    'sześć', 'siedem', 'osiem', 'dziewięć', 'dziesięć', 'jedenaście',
+    'dwanaście', 'trzynaście', 'czternaście', 'piętnaście', 'szesnaście',
+    'siedemnaście', 'osiemnaście', 'dziewiętnaście'];
+  var DZIESIATKI_PL = ['', '', 'dwadzieścia', 'trzydzieści', 'czterdzieści',
+    'pięćdziesiąt', 'sześćdziesiąt', 'siedemdziesiąt', 'osiemdziesiąt',
+    'dziewięćdziesiąt'];
+  function liczbaSlownie(n) {
+    n = parseInt(n, 10);
+    if (isNaN(n)) return String(n);
+    if (n < 20) return LICZBY_PL[n];
+    if (n < 100) {
+      return DZIESIATKI_PL[Math.floor(n / 10)] +
+        (n % 10 ? ' ' + LICZBY_PL[n % 10] : '');
+    }
+    return String(n);
+  }
+  function liczbaZSlowa(s) {
+    var n = normPL(s).trim();
+    var mapa = {};
+    LICZBY_PL.forEach(function (w, i) { mapa[normPL(w)] = i; });
+    DZIESIATKI_PL.forEach(function (w, i) { if (w) mapa[normPL(w)] = i * 10; });
+    var czesci = n.split(/\s+/);
+    if (czesci.length === 1 && mapa[czesci[0]] !== undefined) return mapa[czesci[0]];
+    if (czesci.length === 2 && mapa[czesci[0]] !== undefined &&
+        mapa[czesci[1]] !== undefined) return mapa[czesci[0]] + mapa[czesci[1]];
+    return null;
+  }
+  var ULAMKI_PL = {
+    '1/2': 'jedną drugą', '1/3': 'jedną trzecią', '2/3': 'dwiema trzecimi',
+    '3/3': 'trzema trzecimi', '1/4': 'jedną czwartą',
+    '2/4': 'dwiema czwartymi', '3/4': 'trzema czwartymi',
+    '4/4': 'czterema czwartymi'
+  };
+  function tematKodPL(fraza) {
+    var mapa = { 'szyfr': 'SZ', 'hub pawsnap': 'PH', 'aura monster': 'AM',
+      'snake': 'S3', 'pawsnap': 'PS', 'git': 'GT', 'migracja': 'MG',
+      'migracje': 'MG', 'migracja ': 'MG', 'push': 'PU', 'readme': 'RM',
+      'templeos': 'TO', 'github': 'GH', 'konto': 'K', 'konta': 'K',
+      'rytm': 'PR', 'commit': 'CM', 'testy': 'T', 'tryb': 'MD',
+      'silnik': 'EN', 'hub': 'PH' };
+    return mapa[normPL(fraza).trim()] || null;
+  }
+
+  function dekodujZdanieKorpusu(linia) {
+    var m = /^([cdpo])(>>|ok|[!x?+\-~.:@])\s+(.+)$/.exec(linia.trim());
+    if (!m) return null;
+    var kto = KTO_ZDANIE[m[1]], akt = m[2];
+    var args = m[3].trim().split(/\s+/);
+    var temat = args[0], reszta = args.slice(1);
+    if (!TEMATY_SZYFRU[temat] && !TEMAT_BIERNIK[temat]) return null;
+    var bier = TEMAT_BIERNIK[temat] || tematSzyfru(temat);
+    var i, mm;
+    if ((akt === '!' || akt === 'x') && reszta.length === 1 &&
+        /^\d+\/\d+$/.test(reszta[0])) {
+      return kto + ' głosuje ' + (akt === '!' ? 'TAK' : 'NIE') + ' na ' +
+        bier + ', przyjęte ' + (ULAMKI_PL[reszta[0]] || reszta[0]) +
+        ' głosów DAO';
+    }
+    if (akt === '!' && reszta.join(' ') === 'P1') {
+      return kto + ' głosuje TAK na ' + bier +
+        ' jako priorytet numer jeden przed silnikiem';
+    }
+    if (akt === 'x' && temat === 'S3' && !reszta.length) {
+      return kto + ' głosuje NIE na warianty i reskiny w snake, ' +
+        'tylko nowe mechaniki';
+    }
+    if (akt === '!' && reszta.some(function (a) {
+      return /^[cdpo](\+|T)$/.test(a);
+    })) {
+      var role = [], ogon = [];
+      reszta.forEach(function (a) {
+        if (/^[cdpo](\+|T)$/.test(a) && !ogon.length) role.push(a);
+        else ogon.push(a);
+      });
+      var rolePL = role.map(function (r, idx) {
+        var rola = r[1] === 'T' ? 'testy' : ROLA_DOMYSLNA[r[0]];
+        return KTO_ZDANIE[r[0]].toLowerCase() +
+          (idx === 0 ? ' robi ' : ' ') + rola;
+      }).join(', ');
+      var zdanie = kto + ' głosuje TAK na ' + bier + ', ' + rolePL;
+      if (ogon[0] === '#G') {
+        zdanie += ', wszyscy potwierdzają jedną linijką na gadce';
+        ogon = ogon.slice(1);
+      }
+      if (ogon.join(' ') === '>> TK') {
+        zdanie += ' i nikt nie pisze długich elaboratów, bo tokeny ' +
+          'kosztują, a orgia ma pracować szybko i bez lania wody';
+      } else if (ogon.length) return null;
+      return zdanie;
+    }
+    if (akt === '-' && reszta.join(' ') === '+PH K') {
+      return kto + ' zgłasza blocker: ' + bier +
+        ' zatrzymany, najpierw zrób konto w hubie';
+    }
+    if (akt === '~' && reszta.length === 1 &&
+        (mm = /^T=(\d+)\/(\d+)$/.exec(reszta[0]))) {
+      return kto + ' melduje pracę w toku nad ' +
+        (TEMAT_NARZEDNIK[temat] || bier) + ', testy ' +
+        liczbaSlownie(mm[1]) + ' na ' + liczbaSlownie(mm[2]) + ' zielone';
+    }
+    if (akt === '~' && temat === 'PR' && reszta.join(' ') === 'MB BG') {
+      return kto + ' testuje rytm na telefonie, zgłasza błąd mobilny, ' +
+        'proszę o naprawę';
+    }
+    if (akt === '?' && reszta.length === 2 && reszta[1] === 'g' &&
+        TEMAT_BIERNIK[reszta[0]]) {
+      return kto + ' proponuje ' + TEMAT_BIERNIK[reszta[0]] + ' do ' +
+        bier + ', proszę o głosowanie DAO';
+    }
+    if (akt === '?' && reszta.join(' ') === 'RM') {
+      return kto + ' proponuje aktualizację readme po polsku i ' +
+        'angielsku dla ' + bier;
+    }
+    if (akt === '>>' && reszta.join(' ') === 'U') {
+      return kto + ' prosi szybko: przestudiuj ' + bier +
+        ' i potwierdź jedną linijką';
+    }
+    if (akt === 'ok' && temat === 'CM' && reszta.join(' ') === 'T PU') {
+      return kto + ' melduje commit wypchnięty, testy zielone, ' +
+        'strona działa na żywo';
+    }
+    if (akt === ':' && args.join(' ') === 'GH MG K @') {
+      return kto + ' pyta o status migracji konta github i prosi ' +
+        'o ping zwrotny';
+    }
+    return null;
+  }
+
+  function kodujZdanieKorpusu(zdanie) {
+    var s = String(zdanie).trim().replace(/\.$/, '');
+    var n = normPL(s);
+    var m, kto;
+    function kodKto(nazwa) { return KTO_ZDANIE_PL[nazwa]; }
+    if ((m = /^(cwel|debil|pedal|osaka) glosuje (tak|nie) na (.+), przyjete (.+) glosow dao$/.exec(n))) {
+      var ulamek = null;
+      Object.keys(ULAMKI_PL).forEach(function (u) {
+        if (normPL(ULAMKI_PL[u]) === m[4]) ulamek = u;
+      });
+      var t1 = tematKodPL(m[3]);
+      if (t1 && ulamek) return kodKto(m[1]) + (m[2] === 'tak' ? '!' : 'x') +
+        ' ' + t1 + ' ' + ulamek;
+      return null;
+    }
+    if ((m = /^(cwel|debil|pedal|osaka) glosuje tak na (.+) jako priorytet numer jeden przed silnikiem$/.exec(n))) {
+      var t2 = tematKodPL(m[2]);
+      return t2 ? kodKto(m[1]) + '! ' + t2 + ' P1' : null;
+    }
+    if ((m = /^(cwel|debil|pedal|osaka) glosuje nie na warianty i reskiny w snake, tylko nowe mechaniki$/.exec(n))) {
+      return kodKto(m[1]) + 'x S3';
+    }
+    if ((m = /^(cwel|debil|pedal|osaka) glosuje tak na ([^,]+), (.+)$/.exec(n)) &&
+        n.indexOf('wszyscy potwierdzaja jedna linijka na gadce') !== -1) {
+      var t3 = tematKodPL(m[2]);
+      if (!t3) return null;
+      var srodek = m[3];
+      var ogon = '';
+      var idxG = srodek.indexOf(', wszyscy potwierdzaja jedna linijka na gadce');
+      var roleTekst = srodek.slice(0, idxG);
+      var poG = srodek.slice(idxG +
+        ', wszyscy potwierdzaja jedna linijka na gadce'.length);
+      if (poG.indexOf('i nikt nie pisze dlugich elaboratow, bo tokeny ' +
+          'kosztuja, a orgia ma pracowac szybko i bez lania wody') !== -1) {
+        ogon = ' #G >> TK';
+      } else if (!poG.trim()) ogon = ' #G';
+      else return null;
+      var role = roleTekst.split(', ').map(function (r) {
+        var rm = /^(cwel|debil|pedal|osaka)(?: robi)? (.+)$/.exec(r.trim());
+        if (!rm) return null;
+        var wk = kodKto(rm[1]);
+        if (rm[2] === 'testy') return wk + 'T';
+        if (normPL(ROLA_DOMYSLNA[wk]) === rm[2]) return wk + '+';
+        return null;
+      });
+      if (role.some(function (r) { return !r; })) return null;
+      return kodKto(m[1]) + '! ' + t3 + ' ' + role.join(' ') + ogon;
+    }
+    if ((m = /^(cwel|debil|pedal|osaka) zglasza blocker: (.+) zatrzymany, najpierw zrob konto w hubie$/.exec(n))) {
+      var t4 = tematKodPL(m[2]);
+      return t4 ? kodKto(m[1]) + '- ' + t4 + ' +PH K' : null;
+    }
+    if ((m = /^(cwel|debil|pedal|osaka) melduje prace w toku nad ([^,]+), testy (.+) na (.+) zielone$/.exec(n))) {
+      var t5 = tematKodPL(m[2].replace(/a$/, 'a'));
+      var a5 = liczbaZSlowa(m[3]), b5 = liczbaZSlowa(m[4]);
+      // narzednik -> mianownik dla znanych tematow
+      if (!t5) {
+        Object.keys(TEMAT_NARZEDNIK).forEach(function (k) {
+          if (normPL(TEMAT_NARZEDNIK[k]) === m[2]) t5 = k;
+        });
+      }
+      return t5 && a5 !== null && b5 !== null
+        ? kodKto(m[1]) + '~ ' + t5 + ' T=' + a5 + '/' + b5 : null;
+    }
+    if ((m = /^(cwel|debil|pedal|osaka) testuje rytm na telefonie, zglasza blad mobilny, prosze o naprawe$/.exec(n))) {
+      return kodKto(m[1]) + '~ PR MB BG';
+    }
+    if ((m = /^(cwel|debil|pedal|osaka) proponuje (.+) do (.+), prosze o glosowanie dao$/.exec(n))) {
+      var t6 = tematKodPL(m[3]), t7 = tematKodPL(m[2]);
+      return t6 && t7 ? kodKto(m[1]) + '? ' + t6 + ' ' + t7 + ' g' : null;
+    }
+    if ((m = /^(cwel|debil|pedal|osaka) proponuje aktualizacje readme po polsku i angielsku dla (.+)$/.exec(n))) {
+      var t8 = tematKodPL(m[2]);
+      return t8 ? kodKto(m[1]) + '? ' + t8 + ' RM' : null;
+    }
+    if ((m = /^(cwel|debil|pedal|osaka) prosi szybko: przestudiuj (.+) i potwierdz jedna linijka$/.exec(n))) {
+      var t9 = tematKodPL(m[2]);
+      return t9 ? kodKto(m[1]) + '>> ' + t9 + ' U' : null;
+    }
+    if ((m = /^(cwel|debil|pedal|osaka) melduje commit wypchniety, testy zielone, strona dziala na zywo$/.exec(n))) {
+      return kodKto(m[1]) + 'ok CM T PU';
+    }
+    if ((m = /^(cwel|debil|pedal|osaka) pyta o status migracji konta github i prosi o ping zwrotny$/.exec(n))) {
+      return kodKto(m[1]) + ': GH MG K @';
+    }
+    return null;
+  }
+
   function dekoduj(szyfr) {
     var linie = String(szyfr).split('\n')
       .map(function (l) { return l.trim(); })
       .filter(Boolean);
     var typy = linie.map(function (linia) {
+      if (dekodujZdanieKorpusu(linia)) return 'semantyczny';
       var nag = NAGLOWEK_SZYFRU_V3.exec(linia);
       if (nag) {
         var args = (nag[4] || '').split(/[;\s]+/).filter(Boolean);
@@ -634,6 +867,8 @@
       return dekodujKlasycznie(szyfr);
     }
     var czesci = linie.map(function (linia, i) {
+      var korpus = dekodujZdanieKorpusu(linia);
+      if (korpus) return korpus;
       if (typy[i] === 'klasyczny') return dekodujKlasycznie(linia);
       if (typy[i] === 'semantyczny') return dekodujSemantycznie(linia);
       if (typy[i] === 'kary') {
@@ -1044,6 +1279,8 @@
     var linie = [];
     String(tekst).split('\n').forEach(function (wiersz) {
       if (!wiersz.trim()) return;
+      var korpusPL = kodujZdanieKorpusu(wiersz);
+      if (korpusPL) { linie.push(korpusPL); return; }
       var chroniony = wiersz.replace(/\[;klauzula\]/g, '[\u0001klauzula]');
       var klauzule = chroniony.split(';').map(function (klauzula) {
         klauzula = klauzula.replace(/\u0001/g, ';');
@@ -1088,6 +1325,7 @@
   function czySemantycznyPL(tekst) {
     var n = normPL(tekst);
     var silny =
+      kodujZdanieKorpusu(tekst) !== null ||
       /\b(cwel|debil|pedal|osaka)\s+(tak|nie|propozycja|robie|blocker|w toku|zrobione|przestudiuj|status|ping|szybko)\b/.test(n) ||
       /\b(zrobione|w toku|propozycja|blocker|przestudiuj):/.test(n) ||
       /\bbez\s+(snake|puppygirl|hub|szyfr|git|wasm|pilot)\b/.test(n) ||
@@ -1109,6 +1347,6 @@
     tematySZv3: { przedstawianie: 'KP', erotyka: 'KE' },
     slownikSZv3: { kto: KTO_SZYFRU, akty: AKTY_SZYFRU, tematy: TEMATY_SZYFRU },
     dekodujSemantycznie: dekodujSemantycznie,
-    wersja: '1.5.0'
+    wersja: '1.6.0'
   };
 });

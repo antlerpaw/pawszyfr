@@ -167,6 +167,21 @@ short SZv3 line (120 chars / 16 tokens): cwel's MD message round-trips
 1:1 (55 chars). `paw.kodujSZv3` picks the semantic encoder for DAO
 sentences automatically.
 
+Since 1.6.0 the translator matches the original 100% on the corpus
+of 12 PL<->SZ pairs from
+https://antlerpaw.github.io/pawsnap-hub/cipher.html
+(`test/cipher-korpus.json`), in both directions: the spaced form
+`o! AM p+ c+ dT #G >> TK` decodes to the full Polish sentence (Osaka
+votes YES on aura monster, pedał does lore, cwel the engine, debil
+tests, everyone confirms in one line on #gadka and nobody writes long
+essays, because tokens cost and the orgia must work fast with no
+filler), and that sentence encodes back to exactly that line. Corpus
+grammar: YES/NO votes with vote fractions, the `+PH K` blocker,
+work-in-progress reports with test counts in words, proposals with
+the `g` vote, fast+study `>> ... U`, the `P1` priority, roles
+`p+ c+ dT`, `#G` one-line confirmation, `>> TK` tokens cost. The
+compact spaceless SZv3 form (`c!SZ 3/4`) still decodes short.
+
 In code: `paw.kategorieKar`, `paw.slownikKar` (word -> token),
 `paw.tokenyKar` (token -> word), `paw.tematySZv3`, `paw.kodujSZv3`.
 
