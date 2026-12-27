@@ -500,8 +500,8 @@
       wynik = KTO_SZYFRU[m[1]];
     } else if ((m = /^([+-])([A-Z][A-Z0-9]{0,2}|#G|x)$/.exec(token)) &&
         (m[2] === 'x' || TEMATY_SZYFRU[m[2]])) {
-      wynik = m[2] === 'x' ? (m[1] === '-' ? 'bez x (-x)' : 'plus x (+x)')
-        : (m[1] === '+' ? 'dołóż ' : 'usuń ') + tematSzyfru(m[2]) +
+      wynik = m[2] === 'x' ? (m[1] === '-' ? 'nie (-x)' : 'dodane (+x)')
+        : (m[1] === '+' ? 'dodaj ' : 'usuń ') + tematSzyfru(m[2]) +
           ' (' + m[1] + m[2] + ')';
     } else if ((m = /^([A-Z][A-Z0-9]{0,2}|#G)=(.+)$/.exec(token)) &&
         TEMATY_SZYFRU[m[1]]) {
@@ -530,24 +530,59 @@
     return wynik + sufiks;
   }
 
+  // Semantyka cwela (2026-12-27): komendy paw i wyjscie paw.
+  var KOMENDY_PAW = {
+    i: 'init', a: 'add', s: 'status', c: 'commit', l: 'log', d: 'diff',
+    b: 'branch', o: 'checkout', w: 'show', v: 'verify', p: 'push'
+  };
+
   function dekodujSemantycznie(linia) {
     return linia.replace(/\[arg\]\[;cl\]/g, '[argument][\u0001klauzula]')
       .split(';').map(function (klauzula) {
       var tokeny = klauzula.trim().split(/\s+/).filter(Boolean);
       var wynik = '';
-      tokeny.forEach(function (token) {
-        var slowo = dekodujTokenSemantyczny(token);
+      for (var ti = 0; ti < tokeny.length; ti++) {
+        var token = tokeny[ti];
+        var slowo = null;
+        var nastepny = tokeny[ti + 1] || '';
+        var mPaw = /^([iascldbowvp](\/[iascldbowvp])*)([,.:]?)$/.exec(nastepny);
+        if (token === 'paw' && mPaw) {
+          var komendy = mPaw[1].split('/').map(function (k) {
+            return KOMENDY_PAW[k];
+          });
+          slowo = komendy.length === 1
+            ? 'paw ' + komendy[0]
+            : 'paw: ' + komendy.join('/');
+          slowo += mPaw[3];
+          ti++;
+        } else if (token === 'out' &&
+            /^(\.|\.=clean|\+x|-x)([,.:]?)$/.test(nastepny)) {
+          var czesciOut = [];
+          while (ti + 1 < tokeny.length) {
+            var mOut = /^(\.|\.=clean|\+x|-x)([,.:]?)$/.exec(tokeny[ti + 1]);
+            if (!mOut) break;
+            czesciOut.push(mOut[1] === '.' || mOut[1] === '.=clean'
+              ? '.=czyste (clean)'
+              : mOut[1] === '+x' ? '+x=dodane (added)'
+              : '-x=usunięte (removed)');
+            ti++;
+            if (mOut[2]) { czesciOut[czesciOut.length - 1] += mOut[2]; break; }
+          }
+          slowo = 'wyjście paw: ' + czesciOut.join(', ');
+        } else {
+          slowo = dekodujTokenSemantyczny(token);
+        }
         if (!wynik) wynik = slowo;
         else if (/^[,.;!?%)\]]/.test(slowo) || /[(\[]$/.test(wynik)) {
           wynik += slowo;
         } else wynik += ' ' + slowo;
-      });
+      }
       return wynik;
     }).filter(Boolean).join('; ').replace(/\u0001/g, ';');
   }
 
   var MARKER_SEMANTYCZNY =
-    /(^|\s)([cdpoj][!x?+\-~.>U@:]([A-Z#]|\s|$)|U SZ|SZv[23]\b|!err\b|\bSZ\b|\bcipher\b|PawSnap)/;
+    /(^|\s)([cdpoj][!x?+\-~.>U@:]([A-Z#]|\s|$)|U SZ|SZv[23]\b|!err\b|\bSZ\b|\bcipher\b|PawSnap|\bpaw [iascldbowvp](\/|\s|$)|(^|\s)out (\.|\+x|-x)|^[+-]([A-Z][A-Z0-9]{0,2}|x)(\s|;|$))/;
 
   function dekoduj(szyfr) {
     var linie = String(szyfr).split('\n')
@@ -681,6 +716,6 @@
     tematySZv3: { przedstawianie: 'KP', erotyka: 'KE' },
     slownikSZv3: { kto: KTO_SZYFRU, akty: AKTY_SZYFRU, tematy: TEMATY_SZYFRU },
     dekodujSemantycznie: dekodujSemantycznie,
-    wersja: '1.3.0'
+    wersja: '1.4.0'
   };
 });

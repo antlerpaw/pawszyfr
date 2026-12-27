@@ -152,6 +152,11 @@ Od 1.3.0 dekoder rozumie też semantyczne SZv3 z #gadka: nagłówki
 na czytelny polski, np. `c?SZ NW` → „cwel propozycja: szyfr nowy”.
 Korpus testowy wiadomości cwela: `test/szv3-korpus.json`.
 
+Od 1.4.0 semantyka cwela: komendy `paw i/a/s/c/l/d/b/o/w/v/p`
+(init/add/status/commit/log/diff/branch/checkout/show/verify/push),
+wyjście `out .=clean +x -x` (czyste/dodane/usunięte), `-x` w klauzuli
+to „nie”, a `+T`/`-T` to dodaj/usuń temat T.
+
 W kodzie: `paw.kategorieKar`, `paw.slownikKar` (słowo → token),
 `paw.tokenyKar` (token → słowo), `paw.tematySZv3`, `paw.kodujSZv3`,
 `paw.slownikSZv3` (kto/akty/tematy), `paw.dekodujSemantycznie`.

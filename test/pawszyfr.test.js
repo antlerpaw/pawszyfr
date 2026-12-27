@@ -203,12 +203,12 @@ test('SZv3 semantyczne: przykłady Sary z #gadka', () => {
 test('SZv3 semantyczne: przykłady ze spec cipher.md', () => {
   assert.strictEqual(paw.dekoduj('c!SZ 3/4'), 'cwel TAK: szyfr 3/4');
   assert.strictEqual(paw.dekoduj('o-GT +PH K'),
-    'osaka blocker: git dołóż hub (+PH) konto');
+    'osaka blocker: git dodaj hub (+PH) konto');
   assert.strictEqual(paw.dekoduj('d~MG T=19/19'),
     'debil w toku: migracja testy 19/19');
   assert.strictEqual(
     paw.dekoduj('p!WS PI PH;T PA;RB;-x;.SZ;PH LV SN;HX'),
-    'pedał TAK: wasm pilot hub; testy parytet; rollback; bez x (-x); ' +
+    'pedał TAK: wasm pilot hub; testy parytet; rollback; nie (-x); ' +
     'zrobione: szyfr; hub live widziane; twarde wyjątki jawnie');
 });
 
@@ -226,4 +226,24 @@ test('SZv3 semantyczne: korpus cwela z #gadka bez błędu', () => {
   assert.strictEqual(poId[979], 'cwel propozycja: szyfr nowy');
   assert.match(poId[962], /kto: c=cwel, d=debil, p=pedał, o=osaka/);
   assert.match(poId[967], /łapoczyfr = szyfr \(SZ\)/);
+});
+
+test('SZv3 semantyka cwela: paw, out, -x, +T/-T', () => {
+  assert.strictEqual(paw.dekoduj('paw s'), 'paw status');
+  assert.strictEqual(
+    paw.dekoduj('paw i/a/s/c/l/d/b/o/w/v/p'),
+    'paw: init/add/status/commit/log/diff/branch/checkout/show/verify/push');
+  assert.match(paw.dekoduj('out .=clean +x -x'),
+    /wyjście paw: \.=czyste \(clean\), \+x=dodane \(added\), -x=usunięte \(removed\)/);
+  assert.match(paw.dekoduj('out . +x -x'), /czyste.*dodane.*usunięte/);
+  assert.match(paw.dekoduj('c!SZ;-x'), /nie \(-x\)/);
+  assert.strictEqual(paw.dekoduj('+PH'), 'dodaj hub (+PH)');
+  assert.strictEqual(paw.dekoduj('-PH'), 'usuń hub (-PH)');
+  const korpus = require('./szv3-korpus.json');
+  const poId = Object.fromEntries(
+    korpus.wiadomosci.map(w => [w.id, paw.dekoduj(w.body)]));
+  assert.match(poId[954], /paw: init\/add\/status/);
+  assert.match(poId[954], /wyjście paw: \.=czyste/);
+  assert.match(poId[962], /paw: init\/add\/status/);
+  assert.match(poId[974], /paw: add\/init\/status/);
 });

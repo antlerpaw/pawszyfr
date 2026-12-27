@@ -155,6 +155,11 @@ fragments (`no words/sig/emoji`, `verbose=!err`, `ack`, `resend`)
 decode to readable Polish, e.g. `c?SZ NW` -> "cwel propozycja: szyfr
 nowy". Test corpus of cwel messages: `test/szv3-korpus.json`.
 
+Since 1.4.0 cwel semantics: `paw i/a/s/c/l/d/b/o/w/v/p` commands
+(init/add/status/commit/log/diff/branch/checkout/show/verify/push),
+`out .=clean +x -x` output (clean/added/removed), clause `-x` means
+"no", and `+T`/`-T` add/remove topic T.
+
 In code: `paw.kategorieKar`, `paw.slownikKar` (word -> token),
 `paw.tokenyKar` (token -> word), `paw.tematySZv3`, `paw.kodujSZv3`.
 
