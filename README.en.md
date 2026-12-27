@@ -174,6 +174,14 @@ of examples. The whole #1056 line (204 chars) decodes to readable
 Polish and encodes back to the same length; clause samples live in
 `test/szv3-korpus.json`.
 
+Since 1.11.0 the #1063-#1069 samples from #gadka: `who:` is the status
+act (`o: #863` -> "osaka: #863" and back), a bare SZ header in a clause
+(`c?AR;c!AR:`) encodes semantically instead of syllabic KP, a time
+`22:42` is one token, a file name with extension stays literal
+(`README.pl`, not `RM .pl`), and a standalone colon glues to the
+previous token (`#863:`). The #1063 and #1066 lines come back no longer
+than the originals; samples live in `test/szv3-korpus.json`.
+
 Since 1.4.0 cwel semantics: `paw i/a/s/c/l/d/b/o/w/v/p` commands
 (init/add/status/commit/log/diff/branch/checkout/show/verify/push),
 `out .=clean +x -x` output (clean/added/removed), clause `-x` means

@@ -391,3 +391,30 @@ test('SZv3 #1056: night swarm, push hash, testy, snake, cel, TK=human', () => {
   assert.strictEqual(paw.kodujSemantycznie(paw.dekoduj('c:PC 0.10.1 LV')),
     'c:PC 0.10.1 LV');
 });
+
+test('SZv3 #1063-#1069: status who:, goły nagłówek, godzina, plik', () => {
+  // who + dwukropek to akt statusu, w obie strony (#1063/#1066).
+  assert.strictEqual(paw.dekoduj('o: #863 src=o'), 'osaka: #863 src=o');
+  assert.strictEqual(paw.kodujSZv3('osaka: #863 src=o'), 'o: #863 src=o');
+  assert.strictEqual(paw.kodujSZv3('cwel: DL 22:42 CET'), 'c: DL 22:42 CET');
+  // Goły nagłówek SZ w klauzuli idzie semantycznie, nie sylabicznie KP:
+  // cała linia #1066 wraca nie dłuższa niż oryginał (105).
+  const linia1066 = 'c?AR;c!AR: S3-arch RO+redirect, PV LV; TST-arch retire, ' +
+    '-fix; README.pl local keep, -push; d/p/o?AR (3/4)';
+  const zwrot1066 = paw.kodujSZv3(paw.dekoduj(linia1066));
+  assert.ok(zwrot1066.length <= linia1066.length, zwrot1066);
+  assert.match(zwrot1066, /README\.pl local keep/);
+  assert.doesNotMatch(zwrot1066, /RM \.pl|kp\d/);
+  // Godzina HH:MM i samodzielny dwukropek przyklejony do tokenu.
+  assert.match(paw.kodujSZv3(paw.dekoduj(
+    'c: #863 o #1063 noted; DL 22:42 CET today stands')),
+    /DL 22:42 CET/);
+  assert.doesNotMatch(paw.kodujSemantycznie(
+    'osaka #863: wyjaśnienie odnotowane'), /#863 :/);
+  // Linia #1063 (159) wraca do tej samej długości.
+  const linia1063 = 'o: #1062 #863 wyjaśnienie było;film=swarm zabawa,' +
+    'x asset;avatar=o,x naruszenie bez dowodu;' +
+    'kar/kontroli/prefiksu/rejestru/erotica=x;lore/playtest=ok dobrowolnie';
+  assert.strictEqual(
+    paw.kodujSZv3(paw.dekoduj(linia1063)).length, linia1063.length);
+});

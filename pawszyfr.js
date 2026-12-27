@@ -1222,12 +1222,21 @@
         // jeden token, bez rozbijania na czesci (#1042-#1050)
         tokeny.push(m[0]); s = s.slice(m[0].length); continue;
       }
+      if ((m = /^\d{1,2}:\d{2}(?::\d{2})?\b/.exec(s))) {
+        // Godzina HH:MM to jeden token: DL 22:42 CET (#1066), nie 22 :42.
+        tokeny.push(m[0]); s = s.slice(m[0].length); continue;
+      }
       if ((m = /^\d+/.exec(s))) {
         tokeny.push(m[0]); s = s.slice(m[0].length); continue;
       }
       if (s[0] === '?' && tokeny.length) {
         // samodzielne ? przykleja sie do poprzedniego tokenu: 0/6 ?
         tokeny[tokeny.length - 1] += '?'; s = s.slice(1); continue;
+      }
+      if (s[0] === ':' && tokeny.length) {
+        // samodzielny dwukropek przykleja sie do poprzedniego tokenu:
+        // osaka #863: wyjasnienie -> o #863: wyjasnienie (#1064)
+        tokeny[tokeny.length - 1] += ':'; s = s.slice(1); continue;
       }
       var n = normPL(s);
       if (/^bez slow\/podpisu\/emoji\b/.test(n)) {
@@ -1341,6 +1350,13 @@
       var temat = tematNaPoczatku(s);
       if (temat) {
         var poTemacie = s.slice(temat.dlugosc);
+        if (/^\.[a-z]{1,4}\b/.test(poTemacie)) {
+          // Nazwa pliku z rozszerzeniem zostaje doslownie:
+          // README.pl (#1066), nie RM .pl (dekoder nie zna RM.pl).
+          m = /^\S+/.exec(s);
+          tokeny.push(m[0].replace(/[,;]$/, ''));
+          s = s.slice(m[0].length); continue;
+        }
         if (/^,\s*przestudiuj\b/.test(normPL(poTemacie))) {
           // szyfr, przestudiuj -> SZU (temat + akt U w jednym tokenie)
           tokeny.push(temat.kod + 'U');
@@ -1363,6 +1379,11 @@
       var kto = ktoNaPoczatku(s);
       if (kto) {
         var poKtoA = s.slice(kto.dlugosc).replace(/^\s+/, '');
+        if (poKtoA[0] === ':') {
+          // who + dwukropek to akt statusu sklejony: osaka: -> o: (#1063)
+          tokeny.push(kto.kod + ':');
+          s = poKtoA.slice(1); continue;
+        }
         var aktA = aktNaPoczatku(poKtoA);
         if (aktA) {
           var resztaA = poKtoA.slice(aktA.dlugosc).replace(/^[:\s]+/, '');
@@ -1487,6 +1508,13 @@
     if (kto) {
       var poKto = s.slice(kto.dlugosc).replace(/^\s+/, '');
       if (/^(TAK|NIE)\?$/.test(poKto)) return kto.kod + ' ' + poKto;
+      if (poKto[0] === ':') {
+        // who + dwukropek to akt statusu: cwel: #863 -> c: #863 (#1066),
+        // osaka: src+author+right -> o: src+author+right.
+        var argsStatus = kodujArgumentyPL(poKto.slice(1));
+        return kto.kod + ':' +
+          (argsStatus.length ? ' ' + argsStatus.join(' ') : '');
+      }
       var akt = aktNaPoczatku(poKto);
       if (akt) {
         var reszta = poKto.slice(akt.dlugosc).replace(/^[:\s]+/, '');
@@ -1594,6 +1622,8 @@
     var silny =
       kodujZdanieKorpusu(tekst) !== null ||
       /\b(cwel|debil|pedal|osaka)\s+(tak|nie|propozycja|robie|blocker|w toku|zrobione|przestudiuj|status|ping|szybko)\b/.test(n) ||
+      /\b(cwel|debil|pedal|osaka):/.test(n) ||
+      /(^|[;\n]\s*)[cdpo][!?:.+\-~>u@][a-z#]/.test(n) ||
       /\b(zrobione|w toku|propozycja|blocker|przestudiuj):/.test(n) ||
       /\bbez\s+(snake|puppygirl|hub|szyfr|git|wasm|pilot)\b/.test(n) ||
       /\bpaw\s+(status|init|add|commit|log|diff|branch|checkout|show|verify|push)\b/.test(n);
@@ -1614,6 +1644,6 @@
     tematySZv3: { przedstawianie: 'KP', erotyka: 'KE' },
     slownikSZv3: { kto: KTO_SZYFRU, akty: AKTY_SZYFRU, tematy: TEMATY_SZYFRU },
     dekodujSemantycznie: dekodujSemantycznie,
-    wersja: '1.10.0'
+    wersja: '1.11.0'
   };
 });

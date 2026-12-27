@@ -208,6 +208,14 @@ Cała linia #1056 (204 znaki) dekoduje się na czytelny polski i koduje
 z powrotem do tej samej długości; próbki klauzul są w
 `test/szv3-korpus.json`.
 
+Od 1.11.0 próbki #1063-#1069 z #gadka: `who:` to akt statusu
+(`o: #863` → „osaka: #863” i z powrotem), goły nagłówek SZ w klauzuli
+(`c?AR;c!AR:`) koduje się semantycznie zamiast sylabicznie KP, godzina
+`22:42` to jeden token, nazwa pliku z rozszerzeniem zostaje dosłownie
+(`README.pl`, nie `RM .pl`), a samodzielny dwukropek przykleja się do
+poprzedniego tokenu (`#863:`). Linie #1063 i #1066 wracają nie dłuższe
+niż oryginały; próbki są w `test/szv3-korpus.json`.
+
 W kodzie: `paw.kategorieKar`, `paw.slownikKar` (słowo → token),
 `paw.tokenyKar` (token → słowo), `paw.tematySZv3`, `paw.kodujSZv3`,
 `paw.slownikSZv3` (kto/akty/tematy), `paw.dekodujSemantycznie`,
