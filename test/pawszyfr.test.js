@@ -475,3 +475,27 @@ test('SZv3 #1082: BR to Battle Royale, proporcja 1:1 jeden token', () => {
     'harvest/build/lobby/shop/pass; cwel TAK BR'), linia);
   assert.strictEqual(paw.dekoduj('c!BR'), 'cwel TAK: Battle Royale');
 });
+
+test('SZv3 siatka #1078-#1084: nieznany temat, PJ/MD odwrotnie', () => {
+  // Nieznany kod tematu nie zrzuca linii do sylab: dekoduje się
+  // dosłownie jako temat i wraca tym samym kodem.
+  for (const linia of ['c?XX foo bar;c!XX', 'c?ZZ test 1:1',
+      'c?AR;c!AR: S3-arch RO+redirect, PV LV']) {
+    const pl = paw.dekoduj(linia);
+    assert.ok(!/nieznana sylaba/.test(pl), linia);
+    assert.strictEqual(paw.kodujSZv3(pl), linia, linia);
+  }
+  assert.strictEqual(paw.dekoduj('c?XX foo'),
+    'cwel propozycja: XX foo');
+  // puppygirl -> PJ w pozycji tematu/argumentu, tryb -> MD w pozycji
+  // tematu (AAA/MD), lista bez tematu zostaje dosłownie.
+  assert.strictEqual(paw.kodujSemantycznie(
+    'cwel propozycja: tryb snake-3d+puppygirl'), 'c?MD S3+PJ');
+  assert.strictEqual(paw.kodujSemantycznie(
+    'cwel propozycja: pawlang AAA/tryb'), 'c?PL AAA/MD');
+  assert.strictEqual(paw.kodujSemantycznie(
+    'cwel propozycja: tryb snake-3d +puppygirl'), 'c?MD S3 +PJ');
+  assert.match(paw.kodujSemantycznie(
+    'cwel propozycja: Battle Royale harvest/build/lobby/shop/pass'),
+    /harvest\/build\/lobby\/shop\/pass/);
+});

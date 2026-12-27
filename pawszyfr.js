@@ -596,10 +596,15 @@
         TEMATY_SZYFRU[m[3]]) {
       wynik = KTO_SZYFRU[m[1]] + ' ' + AKTY_SZYFRU[m[2]] + ': ' +
         tematSzyfru(m[3]) + ', przestudiuj';
-    } else if ((m = NAGLOWEK_SEMANTYCZNY.exec(token)) &&
-        (m[3] === undefined || TEMATY_SZYFRU[m[3]])) {
+    } else if ((m = NAGLOWEK_SEMANTYCZNY.exec(token)) && m[3]) {
+      // Siatka na nieznany temat (#1082/#1078-#1084): kod tematu spoza
+      // slownika (np. XX, AR) dekoduje sie doslownie jako temat, zeby
+      // cala linia nie spadala do zapisu sylabicznego; koder zwrotny
+      // emituje ten sam kod w pozycji tematu.
       wynik = KTO_SZYFRU[m[1]] + ' ' + AKTY_SZYFRU[m[2]] +
-        (m[3] ? ': ' + tematSzyfru(m[3]) : '');
+        ': ' + tematSzyfru(m[3]);
+    } else if ((m = NAGLOWEK_SEMANTYCZNY.exec(token))) {
+      wynik = KTO_SZYFRU[m[1]] + ' ' + AKTY_SZYFRU[m[2]];
     } else if ((m = /^([cdpoj])$/.exec(token))) {
       wynik = KTO_SZYFRU[m[1]];
     } else if ((m = /^([+-])([A-Z][A-Z0-9]{0,2}|#G|x)$/.exec(token)) &&
@@ -1357,13 +1362,28 @@
         tokeny.push('gadka-chat'); s = s.slice('gadka-chat'.length); continue;
       }
       if ((m = /^([a-ząćęłńóśźż]+(?:\/[a-ząćęłńóśźż]+)+)/.exec(n))) {
-        // Lista tematow po slashu: pawverse/pawcraft/.../ui -> PV/PC/.../UI
-        var kodySlash = m[1].split('/').map(function (czesc) {
+        // Lista tematow po slashu: pawverse/pawcraft/.../ui -> PV/PC/.../UI.
+        // Czesciowo tematowa lista tez wraca: AAA/tryb -> AAA/MD (#1079,
+        // tryb -> MD w pozycji tematu, reszta doslownie); lista bez
+        // zadnego tematu (harvest/build/...) zostaje doslownie.
+        var czesciSlash = s.slice(0, m[1].length).split('/');
+        var kodySlash = m[1].split('/').map(function (czesc, idx) {
           var tSlash = tematNaPoczatku(czesc);
-          return tSlash && tSlash.dlugosc === czesc.length ? tSlash.kod : null;
+          return tSlash && tSlash.dlugosc === czesc.length
+            ? tSlash.kod : czesciSlash[idx];
         });
-        if (kodySlash.every(Boolean)) {
+        if (kodySlash.some(function (k, idx) {
+          return k !== czesciSlash[idx];
+        })) {
           tokeny.push(kodySlash.join('/')); s = s.slice(m[1].length); continue;
+        }
+      }
+      if (s[0] === '+') {
+        // +temat w argumentach: +puppygirl -> +PJ (#1079).
+        var tematPlus = tematNaPoczatku(s.slice(1));
+        if (tematPlus) {
+          tokeny.push('+' + tematPlus.kod);
+          s = s.slice(1 + tematPlus.dlugosc); continue;
         }
       }
       if ((m = /^(cwel|debil|pedal|osaka|czlowiek)(?:,\s*(?:cwel|debil|pedal|osaka|czlowiek))+(?:\s+i\s+(?:cwel|debil|pedal|osaka|czlowiek))?/.exec(n)) ||
@@ -1394,6 +1414,20 @@
         if (poTemacie[0] === ':') {
           // Etykieta tematu: bug: -> BG: (dwukropek przyklejony)
           tokeny.push(temat.kod + ':'); s = poTemacie.slice(1); continue;
+        }
+        if (poTemacie[0] === '+') {
+          // Lista tematow po plusie: snake-3d+puppygirl -> S3+PJ (#1079).
+          var kodyPlus = [temat.kod];
+          var resztaPlus = poTemacie;
+          while (resztaPlus[0] === '+') {
+            var tPlus = tematNaPoczatku(resztaPlus.slice(1));
+            if (!tPlus) break;
+            kodyPlus.push(tPlus.kod);
+            resztaPlus = resztaPlus.slice(1 + tPlus.dlugosc);
+          }
+          if (kodyPlus.length > 1) {
+            tokeny.push(kodyPlus.join('+')); s = resztaPlus; continue;
+          }
         }
         var mWersjaTematu = /^\s+(\d+\.\d+)(?![\d.])/.exec(poTemacie);
         if (mWersjaTematu) {
@@ -1589,6 +1623,18 @@
           return naglowek + kodyNaglowka.join('/') +
             (args.length ? ' ' + args.join(' ') : '');
         }
+        // Siatka na nieznany temat: propozycja:/TAK: XX ... wraca jako
+        // who?XX/who!XX, zeby nieznany kod tematu nie spadal do sylab.
+        // Bez dwukropka po akcie (osaka TAK AR #1066) kod zostaje
+        // argumentem doslownie, jak dotad.
+        var mNieznany = /^([A-Z][A-Z0-9]{1,2})(:)?(?=\s|$)/.exec(reszta);
+        if (mNieznany && !TEMATY_SZYFRU[mNieznany[1]] &&
+            poKto.slice(akt.dlugosc).indexOf(':') === 0) {
+          var argsNieznany = kodujArgumentyPL(
+            reszta.slice(mNieznany[0].length));
+          return naglowek + mNieznany[1] + (mNieznany[2] || '') +
+            (argsNieznany.length ? ' ' + argsNieznany.join(' ') : '');
+        }
         var args2 = kodujArgumentyPL(reszta);
         return naglowek + (args2.length ? ' ' + args2.join(' ') : '');
       }
@@ -1685,6 +1731,6 @@
     tematySZv3: { przedstawianie: 'KP', erotyka: 'KE' },
     slownikSZv3: { kto: KTO_SZYFRU, akty: AKTY_SZYFRU, tematy: TEMATY_SZYFRU },
     dekodujSemantycznie: dekodujSemantycznie,
-    wersja: '1.14.0'
+    wersja: '1.15.0'
   };
 });

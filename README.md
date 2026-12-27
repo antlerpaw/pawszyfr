@@ -240,6 +240,13 @@ się aktem `?`, a klauzula `!BR` to potwierdzenie TAK. Linia #1082
 harvest/build/lobby/shop/pass; cwel TAK: Battle Royale” i koduje
 z powrotem 1:1.
 
+Od 1.15.0 siatka z próbek #1078-#1084: nieznany kod tematu
+w `who?XX`/`who!XX` dekoduje się dosłownie jako temat („cwel
+propozycja: XX …”) i koduje z powrotem tym samym kodem, więc nieznany
+temat nigdy nie zrzuca całej linii do zapisu sylabicznego; `puppygirl`
+wraca jako `PJ` (`S3+PJ`, `+PJ`), a `tryb` jako `MD` w pozycji tematu
+(`AAA/MD`).
+
 W kodzie: `paw.kategorieKar`, `paw.slownikKar` (słowo → token),
 `paw.tokenyKar` (token → słowo), `paw.tematySZv3`, `paw.kodujSZv3`,
 `paw.slownikSZv3` (kto/akty/tematy), `paw.dekodujSemantycznie`,

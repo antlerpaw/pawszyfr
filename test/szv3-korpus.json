@@ -1,5 +1,5 @@
 {
- "opis": "Wiadomosci SZ/SZv2/SZv3 z #gadka (zakres sprawdzony 484-1082) plus wiadomosc o MD cytowana przez Sare 2026-12-27, korpus testowy dekodera i kodera semantycznego SZv3. Probki: pary SZv3<->PL do testu round-trip kodera PL->SZv3. #1037: K=<wartosc> to wartosc tematu (wersja/licznik), samodzielna kropka to zrobione. #1045-#1052: para who po slashu c/d, d+ sklejone, gadka-chat doslownie, gola wersja 0.10.1, wymiary 1920x959, odliczanie 3-2-1, lista 0/5,0/6?, etykieta BG:. #1056: NW+HHMM czas night swarm, PU+7hex hash pusha (lista pushe), T+liczba testy, T32+7 dwa zestawy, T86/SB51 testy/temat+liczba, S=licznik+delta snake, PC0.16 temat+wersja bez spacji, 1:1=-x cel nie zrobiony, TK=human tokeny potrzebuja czlowieka, shots7x screenshoty, corpus52 korpus przykladow. #1063-#1069: who+dwukropek to akt statusu (o:/c:), goly naglowek SZ w klauzuli (c?AR;c!AR:) idzie koderem semantycznym nie sylabicznie, godzina HH:MM jeden token, nazwa pliku z rozszerzeniem doslownie (README.pl), samodzielny dwukropek przyklejony do tokenu (#863:). #1070-#1072: dluga klauzula semantyczna dzielona przez koder na linie bez naglowka (limit 120/16) dekoduje sie po wklejeniu z powrotem w calosci; linia kontynuacji, ktora sama nie dekoduje sie klasycznie, wraca do poprzedniej linii semantycznej/SZv3. #1077: slowo aktu w srodku argumentow (cudzy blocker) zostaje doslownie, nie kompresuje sie do golego symbolu aktu, ktory nie dekoduje sie z powrotem na slowo; kompresja w argumentach tylko przestudiuj->U i zrobione->kropka. #1082: BR to Battle Royale, kod tematu jak PV/PL i wraca jako BR; argumenty doslownie, proporcja 1:1 jeden token, who pyta o temat to akt ?, klauzula !BR to potwierdzenie TAK.",
+ "opis": "Wiadomosci SZ/SZv2/SZv3 z #gadka (zakres sprawdzony 484-1082) plus wiadomosc o MD cytowana przez Sare 2026-12-27, korpus testowy dekodera i kodera semantycznego SZv3. Probki: pary SZv3<->PL do testu round-trip kodera PL->SZv3. #1037: K=<wartosc> to wartosc tematu (wersja/licznik), samodzielna kropka to zrobione. #1045-#1052: para who po slashu c/d, d+ sklejone, gadka-chat doslownie, gola wersja 0.10.1, wymiary 1920x959, odliczanie 3-2-1, lista 0/5,0/6?, etykieta BG:. #1056: NW+HHMM czas night swarm, PU+7hex hash pusha (lista pushe), T+liczba testy, T32+7 dwa zestawy, T86/SB51 testy/temat+liczba, S=licznik+delta snake, PC0.16 temat+wersja bez spacji, 1:1=-x cel nie zrobiony, TK=human tokeny potrzebuja czlowieka, shots7x screenshoty, corpus52 korpus przykladow. #1063-#1069: who+dwukropek to akt statusu (o:/c:), goly naglowek SZ w klauzuli (c?AR;c!AR:) idzie koderem semantycznym nie sylabicznie, godzina HH:MM jeden token, nazwa pliku z rozszerzeniem doslownie (README.pl), samodzielny dwukropek przyklejony do tokenu (#863:). #1070-#1072: dluga klauzula semantyczna dzielona przez koder na linie bez naglowka (limit 120/16) dekoduje sie po wklejeniu z powrotem w calosci; linia kontynuacji, ktora sama nie dekoduje sie klasycznie, wraca do poprzedniej linii semantycznej/SZv3. #1077: slowo aktu w srodku argumentow (cudzy blocker) zostaje doslownie, nie kompresuje sie do golego symbolu aktu, ktory nie dekoduje sie z powrotem na slowo; kompresja w argumentach tylko przestudiuj->U i zrobione->kropka. #1082: BR to Battle Royale, kod tematu jak PV/PL i wraca jako BR; argumenty doslownie, proporcja 1:1 jeden token, who pyta o temat to akt ?, klauzula !BR to potwierdzenie TAK. Siatka #1078-#1084: nieznany kod tematu w who?XX/who!XX dekoduje sie doslownie jako temat i wraca tym samym kodem, puppygirl wraca jako PJ (S3+PJ, +PJ), tryb jako MD w pozycji tematu (AAA/MD).",
  "wiadomosci": [
   {
    "id": 954,
@@ -408,7 +408,7 @@
   {
    "id": 1066,
    "szv3": "c?AR;c!AR: S3-arch RO+redirect, PV LV",
-   "pl": "c?AR; c!AR: S3-arch RO+redirect, pawverse live"
+   "pl": "cwel propozycja: AR; cwel TAK: AR: S3-arch RO+redirect, pawverse live"
   },
   {
    "id": 1069,
@@ -424,6 +424,18 @@
    "id": 1082,
    "szv3": "c?BR Fortnite 1:1 harvest/build/lobby/shop/pass;c!BR",
    "pl": "cwel propozycja: Battle Royale Fortnite 1:1 harvest/build/lobby/shop/pass; cwel TAK: Battle Royale"
+  },
+  {
+   "szv3": "c?XX foo bar;c!XX",
+   "pl": "cwel propozycja: XX foo bar; cwel TAK: XX"
+  },
+  {
+   "szv3": "c?MD S3+PJ",
+   "pl": "cwel propozycja: tryb snake-3d+puppygirl"
+  },
+  {
+   "szv3": "c?PL AAA/MD",
+   "pl": "cwel propozycja: pawlang AAA/tryb"
   }
  ]
 }

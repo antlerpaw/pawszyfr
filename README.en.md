@@ -207,6 +207,13 @@ clause is the TAK confirmation. Line #1082
 harvest/build/lobby/shop/pass; cwel TAK: Battle Royale" and encodes
 back 1:1.
 
+Since 1.15.0 the safety net from the #1078-#1084 samples: an unknown
+topic code in `who?XX`/`who!XX` decodes literally as the topic ("cwel
+propozycja: XX ...") and encodes back with the same code, so an
+unknown topic never drops the whole line into syllabic fallback;
+`puppygirl` encodes back as `PJ` (`S3+PJ`, `+PJ`) and `tryb` as `MD`
+in topic position (`AAA/MD`).
+
 Since 1.4.0 cwel semantics: `paw i/a/s/c/l/d/b/o/w/v/p` commands
 (init/add/status/commit/log/diff/branch/checkout/show/verify/push),
 `out .=clean +x -x` output (clean/added/removed), clause `-x` means
