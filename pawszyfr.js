@@ -1004,11 +1004,28 @@
   // wraca doslownie zamiast rzucac 'nieznana sylaba: swarm'. Zwarty
   // zapis SZ (tokeny sylabiczne z myslnikami, tokeny kar, pojedyncze
   // tokeny) nadal rzuca blad, zeby luki gramatyki byly widoczne.
-  function czyJawnaProza(linia) {
+  function czyJawnaLiniaSpecjalna(linia) {
     // Naglowek glosu (#1511, klasa #1489/#1495/#1499/#1506): krotka
     // linia 'glos debila: TAK' przed dluga proza SZU to jawny naglowek,
     // nie zapis sylabiczny; wraca doslownie zamiast 'nieznana sylaba: glos'.
     if (/^głos\s+\S+:/i.test(linia.trim())) return true;
+    // Podpis agecia (#1611: '- debil' po prozie SZU) i krotki glos
+    // z podpisem (#1600/#1603/#1613/#1626: 'TAK #1610 - debil') to
+    // jawne linie glosowania, nie zapis sylabiczny.
+    if (/^-\s*(cwel|debil|pedał|pedal|osaka)$/i.test(linia.trim())) {
+      return true;
+    }
+    if (/^(TAK|NIE)\s+#\d+\s+-\s*(cwel|debil|pedał|pedal|osaka)$/i
+        .test(linia.trim())) return true;
+    // Prefiks kary przed naglowkiem SZU (#1622: 'niesubordynowane
+    // agecie cwel !SZU ...') wraca doslownie w calosci linii.
+    if (/^niesubordynowane agecie (cwel|debil|pedał|pedal|osaka)\b/i
+        .test(linia.trim())) return true;
+    return false;
+  }
+
+  function czyJawnaProza(linia) {
+    if (czyJawnaLiniaSpecjalna(linia)) return true;
     var tokeny = linia.trim().split(/\s+/).filter(Boolean);
     if (tokeny.length < 5) return false;
     if (!/[.,:]/.test(linia)) return false;
@@ -1092,7 +1109,9 @@
       if (typy[i] === 'klasyczny') {
         return czyJawnaProza(linia) ? linia : dekodujKlasycznie(linia);
       }
-      if (typy[i] === 'semantyczny') return dekodujSemantycznie(linia);
+      if (typy[i] === 'semantyczny') {
+        return czyJawnaLiniaSpecjalna(linia) ? linia : dekodujSemantycznie(linia);
+      }
       if (typy[i] === 'kary') {
         return dekodujArgumenty(linia.split(/[;\s]+/).filter(Boolean));
       }
@@ -1123,9 +1142,25 @@
   // Slowa spoza kategorii ida zapisem sylabicznym jako argument.
   function kodujSZv3(tekst, opcje) {
     opcje = opcje || {};
+    // Specjalna jawna linia (#1613/#1622/#1626: glos z podpisem,
+    // prefiks kary) wraca doslownie: koder sylabiczny robil z
+    // 17 znakow 32, a semantyczny gubil prefiks w paste-back.
+    if (!opcje.temat && czyJawnaLiniaSpecjalna(String(tekst).trim()) &&
+        !/^głos\s/i.test(String(tekst).trim())) {
+      return String(tekst).trim();
+    }
     // Polskie zdania DAO ida krotka linia semantyczna SZv3, nie sylabami.
     if (!opcje.temat && czySemantycznyPL(tekst)) {
-      return kodujSemantycznie(tekst);
+      var kandydatSem = kodujSemantycznie(tekst);
+      var semDekodujeSie = true;
+      try { dekoduj(kandydatSem); } catch (e) { semDekodujeSie = false; }
+      if (semDekodujeSie) return kandydatSem;
+      // Kandydat nie dekoduje sie z powrotem (#1622 paste-back:
+      // 'nieznana sylaba: wykonanie') - jawna proza wraca doslownie.
+      if (String(tekst).split('\n').some(czyJawnaProza)) {
+        return String(tekst).trim();
+      }
+      return kandydatSem;
     }
     // Jawna proza plain PL (#1465/#1476) tez idzie semantycznie:
     // zapis sylabiczny robil z 43 znakow 210, a z 369 znakow 996.
@@ -2003,6 +2038,6 @@
     tematySZv3: { przedstawianie: 'KP', erotyka: 'KE' },
     slownikSZv3: { kto: KTO_SZYFRU, akty: AKTY_SZYFRU, tematy: TEMATY_SZYFRU },
     dekodujSemantycznie: dekodujSemantycznie,
-    wersja: '1.16.13'
+    wersja: '1.16.15'
   };
 });

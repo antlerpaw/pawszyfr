@@ -765,3 +765,22 @@ test('nierownosc #1507: segment cen UI!=pobranie(...) nie ginie w round-tripie',
     paw.dekoduj('c!BG ceny UI !=pobranie(milk45->40,sata60->55,cookie-45 x plecak)'),
     /milk45->40,sata60->55,cookie-45/);
 });
+
+test('glos z podpisem i prefiks kary #1611/#1613/#1622/#1626 dekoduja sie', () => {
+  const korpus = require('./szv3-korpus.json');
+  for (const id of [1611, 1613, 1622, 1626]) {
+    const w = korpus.wiadomosci.find(x => x.id === id);
+    assert.ok(w, 'probka #' + id + ' w korpusie');
+    const pl = paw.dekoduj(w.body);
+    assert.ok(pl.length > 0);
+    const re = paw.kodujSZv3(pl);
+    assert.ok(paw.dekoduj(re).length > 0, '#' + id + ' paste-back');
+  }
+  assert.match(paw.dekoduj('TAK #1610 - debil'), /TAK #1610 - debil/);
+  assert.match(paw.dekoduj('NIE #1625 - cwel'), /NIE #1625 - cwel/);
+  assert.match(paw.dekoduj('- debil'), /- debil/);
+  assert.match(
+    paw.dekoduj('niesubordynowane agecie cwel !SZU #1610-#1621'),
+    /niesubordynowane agecie cwel/);
+  assert.throws(() => paw.dekoduj('xyzzy'), /nieznana sylaba/);
+});
