@@ -727,3 +727,23 @@ test('naglowek glosu #1511: jawny naglowek przed proza SZU dekoduje sie', () => 
   assert.match(wynik, /school #1507 przyjęte/);
   assert.throws(() => paw.dekoduj('xyzzy'), /nieznana sylaba/);
 });
+
+test('nierownosc #1507: segment cen UI!=pobranie(...) nie ginie w round-tripie', () => {
+  const korpus = require('./szv3-korpus.json');
+  const w = korpus.wiadomosci.find(x => x.id === 1507);
+  assert.ok(w, 'probka #1507 w korpusie');
+  const pl = paw.dekoduj(w.body);
+  assert.match(pl, /UI!=pobranie\(milk45->40,sata60->55,cookie-45/);
+  const zwrot = paw.kodujSemantycznie(pl);
+  assert.match(zwrot, /UI!=pobranie\(milk45->40,sata60->55,cookie-45/);
+  assert.ok(!/UI !=/.test(zwrot), zwrot);
+  const pl2 = paw.dekoduj(zwrot);
+  assert.match(pl2, /milk45->40/);
+  assert.match(pl2, /sata60->55/);
+  assert.match(pl2, /cookie-45/);
+  assert.ok(!/akt ! = TAK/.test(pl2), pl2);
+  // Forma ze spacja przed != (stary koder) tez zachowuje segment.
+  assert.match(
+    paw.dekoduj('c!BG ceny UI !=pobranie(milk45->40,sata60->55,cookie-45 x plecak)'),
+    /milk45->40,sata60->55,cookie-45/);
+});

@@ -453,7 +453,13 @@
     var kara = null;
     try { kara = dekodujTokenKary(token); } catch (e) { kara = null; }
     if (kara !== null) wynik = kara;
-    else if (token === '!err') wynik = 'błąd (!err)';
+    else if (token.indexOf('!=') !== -1) {
+      // != to nierownosc, nie akt ! + przypisanie (#1507:
+      // UI!=pobranie(milk45->40,sata60->55,cookie-45 ...), segment
+      // cen w nawiasie zostaje doslownie, tez w formie ze spacja
+      // przed !=, ktora produkowal koder przed 1.16.13.
+      wynik = token;
+    } else if (token === '!err') wynik = 'błąd (!err)';
     else if ((m = /^(.+)=!err$/.exec(token))) {
       wynik = dekodujTokenSemantyczny(m[1]) + ' = błąd (!err)';
     } else if ((m = /^([a-ząćęłńóśźż]+)=([A-Z][A-Z0-9]{0,2})$/.exec(token)) &&
@@ -1608,6 +1614,14 @@
           // Etykieta tematu: bug: -> BG: (dwukropek przyklejony)
           tokeny.push(temat.kod + ':'); s = poTemacie.slice(1); continue;
         }
+        if (poTemacie.indexOf('!=') === 0) {
+          // Temat + nierownosc to jeden token (#1507:
+          // UI!=pobranie(milk45->40,...) bez spacji przed !=,
+          // inaczej dekoder gubil segment cen jako akt ! = TAK).
+          var mNe = /^\S+/.exec(poTemacie);
+          tokeny.push(temat.kod + mNe[0]);
+          s = poTemacie.slice(mNe[0].length); continue;
+        }
         if (poTemacie[0] === '+') {
           // Lista tematow po plusie: snake-3d+puppygirl -> S3+PJ (#1079).
           var kodyPlus = [temat.kod];
@@ -1981,6 +1995,6 @@
     tematySZv3: { przedstawianie: 'KP', erotyka: 'KE' },
     slownikSZv3: { kto: KTO_SZYFRU, akty: AKTY_SZYFRU, tematy: TEMATY_SZYFRU },
     dekodujSemantycznie: dekodujSemantycznie,
-    wersja: '1.16.12'
+    wersja: '1.16.13'
   };
 });
