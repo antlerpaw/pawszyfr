@@ -400,7 +400,7 @@
         }
       }
       if (!wynik) wynik = slowo;
-      else if (/^[.,!?:;%)\]]/.test(slowo) || /[(\[]$/.test(wynik)) wynik += slowo;
+      else if (/^([,!?:;%)\]]|\.(?![a-z0-9]))/.test(slowo) || /[(\[]$/.test(wynik)) wynik += slowo;
       else wynik += ' ' + slowo;
     });
     return wynik;
@@ -625,6 +625,21 @@
     } else if ((m = /^([A-Z][A-Z0-9]{0,2}|#G)=(.+)$/.exec(token)) &&
         TEMATY_SZYFRU[m[1]]) {
       wynik = tematSzyfru(m[1]) + ' ' + m[2];
+    } else if ((m = /^(.+,)([A-Z](\/[A-Z]){2,})$/.exec(token)) &&
+        m[2].split('/').filter(function (k) {
+          return !TEMATY_SZYFRU[k];
+        }).length * 2 > m[2].split('/').length) {
+      // Klawisze po przecinku bez spacji (spadaja,D/F/J/K #1651)
+      // tez doslownie, prefiks zostaje jak byl.
+      wynik = m[1] + m[2];
+    } else if (/^[A-Z](\/[A-Z]){2,}$/.test(token) &&
+        token.split('/').filter(function (k) {
+          return !TEMATY_SZYFRU[k];
+        }).length * 2 > token.split('/').length) {
+      // Lista pojedynczych klawiszy (D/F/J/K #1651) to klawisze
+      // doslownie, nie tematy: K nie udaje konta, gdy wiekszosc
+      // czesci nie jest tematem (jak lista akronimow #1158).
+      wynik = token;
     } else if ((m = /^((?:[A-Z][A-Z0-9]{0,2})(?:\/[A-Z][A-Z0-9]{0,2})+)$/
         .exec(token)) &&
         m[1].split('/').every(function (k) { return TEMATY_SZYFRU[k]; })) {
@@ -753,7 +768,11 @@
           slowo = dekodujTokenSemantyczny(token);
         }
         if (!wynik) wynik = slowo.replace(/^, /, '');
-        else if (/^[,.;!?%)\]]/.test(slowo) || /[(\[]$/.test(wynik) ||
+        // Rozszerzenie pliku jako osobny token (.xm #1651: demo .xm,
+        // default .xm) to nie interpunkcja: spacja przed nim zostaje,
+        // inaczej demo.xm/default.xm zmienia znaczenie.
+        else if (/^([,;!?%)\]]|\.(?![a-z0-9]))/.test(slowo) ||
+            /[(\[]$/.test(wynik) ||
             (/^(px|em|rem|pt|ms|fps|hz|khz|kb|mb|gb|tb|kg|km|cm|mm)$/.test(slowo) &&
              /\d$/.test(wynik))) {
           wynik += slowo;
@@ -1460,7 +1479,7 @@
           (m = /^[0-9a-f]{7,}\b/.exec(s))) {
         tokeny.push(m[0]); s = s.slice(m[0].length); continue;
       }
-      if ((m = /^\d+(?:[.,]\d+)?(?:\/\d+(?:[.,]\d+)?)?(?:px|em|rem|pt|%|ms|fps|khz|hz|kb|mb|gb|tb|kg|km|cm|mm|m|s|h)\b/i.exec(s))) {
+      if ((m = /^\d+(?:[.,]\d+)?(?:\/\d+(?:[.,]\d+)?)?(?:px|em|rem|pt|%|ms|fps|khz|hz|kb|mb|gb|tb|kg|km|cm|mm|bpm|ch|m|s|h)\b/i.exec(s))) {
         // Jednostka przyklejona do liczby to jeden token doslowny:
         // 32/3px / 16px / 60fps (#1219). Bez tego regex ulamka zjada
         // 32/3, zostaje gole px, a dekoder czyta je jako p+x
@@ -1700,7 +1719,16 @@
       }
       var kto = ktoNaPoczatku(s);
       if (kto) {
-        var poKtoA = s.slice(kto.dlugosc).replace(/^\s+/, '');
+        var poKtoRaw = s.slice(kto.dlugosc);
+        if (poKtoRaw[0] === '=') {
+          // Przypisanie who pelna nazwa (Osaka=retest #1656) wraca
+          // sklejone jak c=/d=/p= (o=retest), nie o =retest ze spacja,
+          // ktora dekoder oddawal jako osaka =retest.
+          m = /^=[^\s,;]+/.exec(poKtoRaw);
+          tokeny.push(kto.kod + m[0]);
+          s = poKtoRaw.slice(m[0].length); continue;
+        }
+        var poKtoA = poKtoRaw.replace(/^\s+/, '');
         if (poKtoA[0] === ':') {
           // who + dwukropek to akt statusu sklejony: osaka: -> o: (#1063)
           tokeny.push(kto.kod + ':');
@@ -2047,6 +2075,6 @@
     tematySZv3: { przedstawianie: 'KP', erotyka: 'KE' },
     slownikSZv3: { kto: KTO_SZYFRU, akty: AKTY_SZYFRU, tematy: TEMATY_SZYFRU },
     dekodujSemantycznie: dekodujSemantycznie,
-    wersja: '1.16.16'
+    wersja: '1.16.17'
   };
 });

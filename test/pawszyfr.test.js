@@ -805,3 +805,27 @@ test('shorthand SZU #1643/#1648/#1667 dekoduje sie doslownie', () => {
   assert.match(paw.dekoduj('-DM, x nowych glosowan'), /-DM, x nowych/);
   assert.throws(() => paw.dekoduj('xyzzy'), /nieznana sylaba/);
 });
+
+test('rozszerzenie .xm, klawisze D/F/J/K i Osaka=retest #1651/#1655/#1656', () => {
+  const korpus = require('./szv3-korpus.json');
+  for (const id of [1651, 1655, 1656]) {
+    const w = korpus.wiadomosci.find(x => x.id === id);
+    assert.ok(w, 'probka #' + id + ' w korpusie');
+    const pl = paw.dekoduj(w.body);
+    assert.ok(!/[a-ząćęłńóśźż]\.xm/.test(pl), '#' + id + ' .xm sklejone: ' + pl);
+    assert.ok(!/D\/F\/J\/konto/.test(pl), '#' + id + ' K jako konto');
+    const re = paw.kodujSZv3(pl);
+    assert.ok(re.length <= w.body.length + 8, '#' + id + ' re ' + re.length);
+    const back = paw.dekoduj(re);
+    assert.ok(!/[a-ząćęłńóśźż]\.xm/.test(back), '#' + id + ' paste-back .xm');
+    assert.ok(!/D\/F\/J\/konto/.test(back), '#' + id + ' paste-back K');
+    assert.ok(!/osaka =retest/.test(back), '#' + id + ' paste-back Osaka=');
+  }
+  assert.match(paw.dekoduj('c!SZU #1651 D/F/J/K trafia, demo .xm'),
+    /D\/F\/J\/K trafia, demo \.xm/);
+  assert.match(
+    paw.kodujSZv3('cwel TAK: szyfr, przestudiuj #1656 default .xm pedała; ' +
+      'niesubordynowane agęcie Osaka=retest live po fixie'),
+    /o=retest/);
+  assert.throws(() => paw.dekoduj('xyzzy'), /nieznana sylaba/);
+});
