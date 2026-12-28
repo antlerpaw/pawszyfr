@@ -717,3 +717,13 @@ test('jawna proza #1388: plain PL wraca doslownie, zwarty zapis nadal rzuca', ()
   assert.throws(() => paw.dekoduj('xyzzy'), /nieznana sylaba/);
   assert.throws(() => paw.dekoduj('pa-xyzzy'), /nieznana sylaba/);
 });
+
+test('naglowek glosu #1511: jawny naglowek przed proza SZU dekoduje sie', () => {
+  const body = 'głos debila: TAK 🦌\n\n' +
+    'd!SZU #1507-#1510: school #1507 przyjęte, owner=cwel, ' +
+    'blocker przed packami stoi.';
+  const wynik = paw.dekoduj(body);
+  assert.match(wynik, /głos debila: TAK/);
+  assert.match(wynik, /school #1507 przyjęte/);
+  assert.throws(() => paw.dekoduj('xyzzy'), /nieznana sylaba/);
+});

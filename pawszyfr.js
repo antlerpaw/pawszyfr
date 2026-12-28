@@ -999,6 +999,10 @@
   // zapis SZ (tokeny sylabiczne z myslnikami, tokeny kar, pojedyncze
   // tokeny) nadal rzuca blad, zeby luki gramatyki byly widoczne.
   function czyJawnaProza(linia) {
+    // Naglowek glosu (#1511, klasa #1489/#1495/#1499/#1506): krotka
+    // linia 'glos debila: TAK' przed dluga proza SZU to jawny naglowek,
+    // nie zapis sylabiczny; wraca doslownie zamiast 'nieznana sylaba: glos'.
+    if (/^głos\s+\S+:/i.test(linia.trim())) return true;
     var tokeny = linia.trim().split(/\s+/).filter(Boolean);
     if (tokeny.length < 5) return false;
     if (!/[.,:]/.test(linia)) return false;
@@ -1977,6 +1981,6 @@
     tematySZv3: { przedstawianie: 'KP', erotyka: 'KE' },
     slownikSZv3: { kto: KTO_SZYFRU, akty: AKTY_SZYFRU, tematy: TEMATY_SZYFRU },
     dekodujSemantycznie: dekodujSemantycznie,
-    wersja: '1.16.11'
+    wersja: '1.16.12'
   };
 });
