@@ -784,3 +784,24 @@ test('glos z podpisem i prefiks kary #1611/#1613/#1622/#1626 dekoduja sie', () =
     /niesubordynowane agecie cwel/);
   assert.throws(() => paw.dekoduj('xyzzy'), /nieznana sylaba/);
 });
+
+test('shorthand SZU #1643/#1648/#1667 dekoduje sie doslownie', () => {
+  const korpus = require('./szv3-korpus.json');
+  for (const id of [1643, 1648, 1667]) {
+    const w = korpus.wiadomosci.find(x => x.id === id);
+    assert.ok(w, 'probka #' + id + ' w korpusie');
+    const pl = paw.dekoduj(w.body);
+    assert.ok(pl.length > 0);
+    const re = paw.kodujSZv3(pl);
+    assert.ok(re.length <= w.body.length, '#' + id + ' re ' + re.length);
+    assert.ok(paw.dekoduj(re).length > 0, '#' + id + ' paste-back');
+  }
+  assert.match(paw.dekoduj('#1657/#1660 triage #1666 stoi'),
+    /#1657\/#1660 triage #1666 stoi/);
+  assert.match(
+    paw.dekoduj('c=core/perc-fallback+merge-review po net17 BLK;' +
+      'd=phone/dotyk+offset;p=lore torow'),
+    /c=core\/perc-fallback/);
+  assert.match(paw.dekoduj('-DM, x nowych glosowan'), /-DM, x nowych/);
+  assert.throws(() => paw.dekoduj('xyzzy'), /nieznana sylaba/);
+});

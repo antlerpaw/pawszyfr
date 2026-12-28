@@ -1021,6 +1021,15 @@
     // agecie cwel !SZU ...') wraca doslownie w calosci linii.
     if (/^niesubordynowane agecie (cwel|debil|pedał|pedal|osaka)\b/i
         .test(linia.trim())) return true;
+    // Krotkie linie shorthand raportu SZU, za krotkie na jawna proze:
+    // referencja laczona (#1667: '#1657/#1660 triage #1666 stoi'),
+    // lancuch przypisan ownerow (#1643: 'c=core/perc-fallback+...;
+    // d=phone/...;p=lore ...') i zamkniecie '-DM, x nowych glosowan'
+    // (#1648) / samo '-DM' to jawny shorthand, nie zapis sylabiczny.
+    var t = linia.trim();
+    if (/^-DM\b/.test(t)) return true;
+    if (/^#\d+([\/+-]#?\d+)+(\s|$)/.test(t) && t.length <= 60) return true;
+    if (/^[a-z]+=\S+.*;[a-z]+=\S+.*;[a-z]+=\S+/.test(t)) return true;
     return false;
   }
 
@@ -2038,6 +2047,6 @@
     tematySZv3: { przedstawianie: 'KP', erotyka: 'KE' },
     slownikSZv3: { kto: KTO_SZYFRU, akty: AKTY_SZYFRU, tematy: TEMATY_SZYFRU },
     dekodujSemantycznie: dekodujSemantycznie,
-    wersja: '1.16.15'
+    wersja: '1.16.16'
   };
 });
