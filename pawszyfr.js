@@ -1148,6 +1148,14 @@
             kandydat.length <= String(tekst).trim().length) {
           return kandydat;
         }
+        // Probka #1529: notatka zakupowa (ceny z przecinkiem
+        // dziesietnym, data, !!!!) - kandydat semantyczny gubi
+        // przecinki cen i nie dekoduje sie z powrotem, a zapis
+        // sylabiczny robil z 304 znakow 869 i dokladal wstawki
+        // statusu. Jawna proza, ktorej szyfr nie umie skrocic
+        // bez utraty, wraca doslownie: dekoder i tak zwraca ja
+        // 1:1, wiec round-trip jest dokladny i nie dluzszy.
+        return String(tekst).trim();
       }
     }
     var who = opcje.who || 'p';

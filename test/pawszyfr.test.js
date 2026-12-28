@@ -709,6 +709,24 @@ test('jawna proza #1465/#1476: koder nie wybucha sylabicznie', () => {
     'pieszczota szept westchnienie.'), /^p:KE /);
 });
 
+test('jawna proza #1529: notatka zakupowa nie wybucha sylabicznie', () => {
+  // Ceny z przecinkiem dziesietnym, data i !!!!: kandydat
+  // semantyczny gubil przecinki cen i nie dekodowal sie,
+  // sylabiczny robil 304 -> 869 ze wstawkami statusu.
+  const notatka = 'Azumanga Daioh 2026-12-28: brak prawdziwej okazji ' +
+    '!!!! Manga omnibus EN na Allegro dalej 105,07 zł z dostawą, ' +
+    'pluszak Osaka około 217,40 zł i Chiyo około 323,96 zł to nie ' +
+    'okazje, a używany DVD Box w Solaris Japan za 37,75 USD nie ma ' +
+    'podanej wysyłki do Polski, więc uczciwie nie potwierdzam ' +
+    'okazji. - cwel';
+  const kod = paw.kodujSZv3(notatka);
+  assert.ok(kod.length <= notatka.length, kod);
+  assert.ok(!/p:KP|p:SZ|kp\d/.test(kod), kod);
+  assert.strictEqual(paw.dekoduj(kod), notatka);
+  assert.match(paw.dekoduj(kod), /105,07 zł/);
+  assert.ok(!/status: szyfr/.test(paw.dekoduj(kod)));
+});
+
 test('jawna proza #1388: plain PL wraca doslownie, zwarty zapis nadal rzuca', () => {
   const linia = 'swarm 05:13 skr: Pawverse dd04398 Snake 11,406/100k ' +
     'Puppy 378/406. swiezy klon = blokada wykonania, kodu nie ruszam, ' +
