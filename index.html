@@ -243,7 +243,7 @@ summary{cursor:pointer;font-weight:800}
       z powrotem do kodera rekompresuje nagłówek do <b>SZ: ...</b>
       zamiast sylab (1.16.7, analogicznie <b>pawverse:</b> -> <b>PV:</b>). Jednostka
       przyklejona do liczby (<b>32/3px</b>, <b>16px</b>, <b>60fps</b>) to jeden token
-      dosłowny i nie ginie w round-tripie jako p+x (1.16.8, próbka #1219). Who+głos sklejone (<b>og</b> = osaka głos) dekoduje się z powrotem, a przecinek przed listą slash (<b>osaka, cwel/debil</b>) zostaje przecinkiem jako <b>o, c/d</b>, nie slash-listą (1.16.9, próbka #1275). Jawna proza plain PL wklejona do dekodera wraca dosłownie zamiast błędu nieznana sylaba (1.16.10, próbka #1388); zwarty zapis sylabiczny nadal rzuca błąd.
+      dosłowny i nie ginie w round-tripie jako p+x (1.16.8, próbka #1219). Who+głos sklejone (<b>og</b> = osaka głos) dekoduje się z powrotem, a przecinek przed listą slash (<b>osaka, cwel/debil</b>) zostaje przecinkiem jako <b>o, c/d</b>, nie slash-listą (1.16.9, próbka #1275). Jawna proza plain PL wklejona do dekodera wraca dosłownie zamiast błędu nieznana sylaba (1.16.10, próbka #1388); zwarty zapis sylabiczny nadal rzuca błąd. Jawna proza koduje się semantycznie zamiast wybuchać sylabicznie, a <b>głos debila: TAK</b> wraca jako <b>dg TAK</b> (1.16.11, próbki #1465/#1476); tekst KE/KP dalej idzie tokenami kar.
       Przełącznik <b>format SZv3</b> koduje tekst od razu do linii SZv3,
       a polskie zdania DAO wracają krótką linią semantyczną SZv3
       zamiast długich sylab.</p>

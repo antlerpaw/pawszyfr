@@ -610,6 +610,11 @@
    "id": 1275,
    "szv3": "prefix=marker wykonania o, c/d krotko;c!",
    "pl": "prefix=marker wykonania osaka, cwel/debil krotko; cwel TAK"
+  },
+  {
+   "id": 1465,
+   "szv3": "dg TAK 🦌 #1463 PAWLANG-VSCODE ext",
+   "pl": "debil głos TAK 🦌 #1463 PAWLANG-VSCODE ext"
   }
  ]
 }

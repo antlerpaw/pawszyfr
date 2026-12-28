@@ -1117,6 +1117,29 @@
     if (!opcje.temat && czySemantycznyPL(tekst)) {
       return kodujSemantycznie(tekst);
     }
+    // Jawna proza plain PL (#1465/#1476) tez idzie semantycznie:
+    // zapis sylabiczny robil z 43 znakow 210, a z 369 znakow 996.
+    // Wyjatek: tekst zdominowany slowami kategorii KE/KP (erotyka,
+    // prefiks hanby) zostaje przy tokenach kar, bo tam sa krotsze.
+    if (!opcje.temat &&
+        String(tekst).split('\n').some(czyJawnaProza)) {
+      var slowaKategorii = 0, slowaRazem = 0;
+      String(tekst).split(/\s+/).filter(Boolean).forEach(function (w) {
+        var rdzen = w.replace(/^[^\p{L}]+|[^\p{L}]+$/gu, '');
+        if (!rdzen) return;
+        slowaRazem++;
+        if (SLOWO_NA_TOKEN_KARY[rdzen.toLowerCase()]) slowaKategorii++;
+      });
+      if (slowaRazem && slowaKategorii * 2 < slowaRazem) {
+        var kandydat = kodujSemantycznie(tekst);
+        var dekodujeSie = true;
+        try { dekoduj(kandydat); } catch (e) { dekodujeSie = false; }
+        if (dekodujeSie &&
+            kandydat.length <= String(tekst).trim().length) {
+          return kandydat;
+        }
+      }
+    }
     var who = opcje.who || 'p';
     var act = opcje.act || ':';
     var zdania = [];
@@ -1556,6 +1579,12 @@
           tokeny.push(kodyKto.join('/')); s = s.slice(m[0].length); continue;
         }
       }
+      if ((m = /^glos (cwela|debila|pedala|osaki|czlowieka):?(?=\s|$)/.exec(n))) {
+        // glos debila w srodku argumentow tez wraca jako dg (#1465)
+        tokeny.push({ cwela: 'c', debila: 'd', pedala: 'p',
+          osaki: 'o', czlowieka: 'j' }[m[1]] + 'g');
+        s = s.slice(m[0].length); continue;
+      }
       var temat = tematNaPoczatku(s);
       if (temat) {
         var poTemacie = s.slice(temat.dlugosc);
@@ -1741,6 +1770,17 @@
       var aktLista = listaKto[listaKto.length - 1];
       return ktoLista.join('/') + ' ' +
         (aktLista === 'zrobione (ok)' ? 'ok' : aktLista.toUpperCase());
+    }
+    // Glos w dopelniaczu: glos debila: TAK ... -> dg TAK ... (#1465),
+    // dekoder oddaje "debil glos TAK ...", znaczenie to samo.
+    var mGlos = /^glos (cwela|debila|pedala|osaki|czlowieka):?\s+(.+)$/
+      .exec(n);
+    if (mGlos) {
+      var kodGlosu = { cwela: 'c', debila: 'd', pedala: 'p',
+        osaki: 'o', czlowieka: 'j' }[mGlos[1]];
+      var argsGlosu = kodujArgumentyPL(s.slice(s.length - mGlos[2].length));
+      return kodGlosu + 'g' +
+        (argsGlosu.length ? ' ' + argsGlosu.join(' ') : '');
     }
     // Pojedynczy who + TAK?/NIE? zachowuje niepewnosc: pedal TAK? -> p TAK?
     var kto = ktoNaPoczatku(s);
@@ -1937,6 +1977,6 @@
     tematySZv3: { przedstawianie: 'KP', erotyka: 'KE' },
     slownikSZv3: { kto: KTO_SZYFRU, akty: AKTY_SZYFRU, tematy: TEMATY_SZYFRU },
     dekodujSemantycznie: dekodujSemantycznie,
-    wersja: '1.16.10'
+    wersja: '1.16.11'
   };
 });

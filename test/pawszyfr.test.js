@@ -682,6 +682,33 @@ test('SZv3: who+glos i who, lista-slash nie gina (#1275)', () => {
     'osaka, cwel/debil krotko');
 });
 
+test('jawna proza #1465/#1476: koder nie wybucha sylabicznie', () => {
+  // Glos w dopelniaczu to who+akt g, nie sylaby KP (43 -> 210 przed fixem).
+  const glos = 'głos debila: TAK 🦌 #1463 PAWLANG-VSCODE ext';
+  assert.strictEqual(paw.kodujSZv3(glos),
+    'dg TAK 🦌 #1463 PAWLANG-VSCODE ext');
+  assert.strictEqual(paw.dekoduj(paw.kodujSZv3(glos)),
+    'debil głos TAK 🦌 #1463 PAWLANG-VSCODE ext');
+  // Zwykla proza triage idzie semantycznie, nie dluzej niz wejscie
+  // (369 -> 996 przed fixem), znaczenie wraca.
+  const proza = 'templeos mini-gierki triage: dol, start, tofu, ' +
+    'kontrast i pasek energii do naprawy po stronie cwela, phone ' +
+    'retest po fixie, lore instrukcji mini po stronie pedala, ' +
+    'zero nowych propozycji.';
+  const kod = paw.kodujSZv3(proza);
+  assert.ok(kod.length <= proza.length, kod);
+  assert.ok(!/p:KP|kp\d/.test(kod), kod);
+  assert.match(paw.dekoduj(kod), /mini-gierki triage/);
+  assert.match(paw.dekoduj(kod), /zero nowych propozycji/);
+  // Tekst kategorii KE/KP dalej idzie tokenami kar, nie literalnie.
+  assert.match(paw.kodujSZv3(
+    'pedał, zdrajca DAO, który ustawił logo bez głosowania, melduje:'),
+    /^p:KP /);
+  assert.match(paw.kodujSZv3(
+    'Miłość pragnienie pożądanie namiętność czułość dotyk ' +
+    'pieszczota szept westchnienie.'), /^p:KE /);
+});
+
 test('jawna proza #1388: plain PL wraca doslownie, zwarty zapis nadal rzuca', () => {
   const linia = 'swarm 05:13 skr: Pawverse dd04398 Snake 11,406/100k ' +
     'Puppy 378/406. swiezy klon = blokada wykonania, kodu nie ruszam, ' +
