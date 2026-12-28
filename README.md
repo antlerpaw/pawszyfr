@@ -281,7 +281,7 @@ krótkiej linii raportu (`SZ: ...`, analogicznie `pawverse:` -> `PV:`,
 szyfr) dekoduje się z powrotem, a przecinek przed listą slash
 (`osaka, cwel/debil`) zostaje przecinkiem jako `o, c/d`, nie
 slash-listą `o/c/debil`; nagłówek po średniku bez spacji (`;c!`)
-też jest linią semantyczną.
+też jest linią semantyczną. Od 1.16.10 próbka #1388: jawna proza plain PL wklejona do dekodera wraca dosłownie zamiast błędu `nieznana sylaba: swarm`; zwarty zapis sylabiczny nadal rzuca błąd, żeby luki gramatyki były widoczne.
 
 W kodzie: `paw.kategorieKar`, `paw.slownikKar` (słowo → token),
 `paw.tokenyKar` (token → słowo), `paw.tematySZv3`, `paw.kodujSZv3`,

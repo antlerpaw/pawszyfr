@@ -992,6 +992,26 @@
     return null;
   }
 
+
+  // Jawna proza (probka #1388): linia zwyklego polskiego/angielskiego
+  // zdania wklejona do dekodera nie jest zapisem sylabicznym, wiec
+  // wraca doslownie zamiast rzucac 'nieznana sylaba: swarm'. Zwarty
+  // zapis SZ (tokeny sylabiczne z myslnikami, tokeny kar, pojedyncze
+  // tokeny) nadal rzuca blad, zeby luki gramatyki byly widoczne.
+  function czyJawnaProza(linia) {
+    var tokeny = linia.trim().split(/\s+/).filter(Boolean);
+    if (tokeny.length < 5) return false;
+    if (!/[.,:]/.test(linia)) return false;
+    var slowa = tokeny.filter(function (t) {
+      return /^[A-Za-z\u0104\u0106\u0118\u0141\u0143\u00d3\u015a\u0179\u017b\u0105\u0107\u0119\u0142\u0144\u00f3\u015b\u017a\u017c]{3,}[.,:]?$/.test(t);
+    }).length;
+    var sylabiczne = tokeny.filter(function (t) {
+      return /^[a-z]+(-[a-z]+)+$/.test(t) || TOKEN_KARY.test(t) ||
+        t === '/' || t === '//';
+    }).length;
+    return slowa >= 3 && sylabiczne * 2 < tokeny.length;
+  }
+
   function dekoduj(szyfr) {
     var linie = String(szyfr).split('\n')
       .map(function (l) { return l.trim(); })
@@ -1049,13 +1069,19 @@
     linie = scalone;
     typy = scaloneTypy;
     // Czysty stary zapis: zachowanie bez zmian, co do znaku.
+    // Jawna proza (#1388) wraca doslownie linia po linii.
     if (typy.every(function (t) { return t === 'klasyczny'; })) {
-      return dekodujKlasycznie(szyfr);
+      if (!linie.some(czyJawnaProza)) return dekodujKlasycznie(szyfr);
+      return linie.map(function (linia) {
+        return czyJawnaProza(linia) ? linia : dekodujKlasycznie(linia);
+      }).join(' ');
     }
     var czesci = linie.map(function (linia, i) {
       var korpus = dekodujZdanieKorpusu(linia);
       if (korpus) return korpus;
-      if (typy[i] === 'klasyczny') return dekodujKlasycznie(linia);
+      if (typy[i] === 'klasyczny') {
+        return czyJawnaProza(linia) ? linia : dekodujKlasycznie(linia);
+      }
       if (typy[i] === 'semantyczny') return dekodujSemantycznie(linia);
       if (typy[i] === 'kary') {
         return dekodujArgumenty(linia.split(/[;\s]+/).filter(Boolean));
@@ -1911,6 +1937,6 @@
     tematySZv3: { przedstawianie: 'KP', erotyka: 'KE' },
     slownikSZv3: { kto: KTO_SZYFRU, akty: AKTY_SZYFRU, tematy: TEMATY_SZYFRU },
     dekodujSemantycznie: dekodujSemantycznie,
-    wersja: '1.16.9'
+    wersja: '1.16.10'
   };
 });

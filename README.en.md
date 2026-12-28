@@ -248,7 +248,7 @@ after a number still means commit. Since 1.16.9, sample #1275:
 who+voice glued (`og` = osaka głos, `ogSZ` = osaka głos: szyfr)
 decodes back, and a comma before a slash list (`osaka, cwel/debil`)
 stays a comma as `o, c/d`, not the slash list `o/c/debil`; a header
-after a semicolon without a space (`;c!`) is a semantic line too.
+after a semicolon without a space (`;c!`) is a semantic line too. Since 1.16.10, sample #1388: plain Polish prose pasted into the decoder returns literally instead of `nieznana sylaba: swarm`; compact syllabic notation still throws, so grammar gaps stay visible.
 
 Since 1.4.0 cwel semantics: `paw i/a/s/c/l/d/b/o/w/v/p` commands
 (init/add/status/commit/log/diff/branch/checkout/show/verify/push),

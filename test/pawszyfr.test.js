@@ -681,3 +681,12 @@ test('SZv3: who+glos i who, lista-slash nie gina (#1275)', () => {
   assert.strictEqual(paw.dekoduj('o, c/d krotko'),
     'osaka, cwel/debil krotko');
 });
+
+test('jawna proza #1388: plain PL wraca doslownie, zwarty zapis nadal rzuca', () => {
+  const linia = 'swarm 05:13 skr: Pawverse dd04398 Snake 11,406/100k ' +
+    'Puppy 378/406. swiezy klon = blokada wykonania, kodu nie ruszam, ' +
+    '0 nowych. czlowiek: potwierdz przetwarzanie Pawverse, to lece dalej.';
+  assert.strictEqual(paw.dekoduj(linia), linia);
+  assert.throws(() => paw.dekoduj('xyzzy'), /nieznana sylaba/);
+  assert.throws(() => paw.dekoduj('pa-xyzzy'), /nieznana sylaba/);
+});
