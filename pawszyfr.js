@@ -1055,6 +1055,22 @@
   function czyJawnaProza(linia) {
     if (czyJawnaLiniaSpecjalna(linia)) return true;
     var tokeny = linia.trim().split(/\s+/).filter(Boolean);
+    // Krotka jawna proza z prefiksem who! bez interpunkcji
+    // (#2002 'e!nazwa sexiarz2 transfer antlerpaw', #2003
+    // 'e!sexiarz2 Pawverse integracja porzadnie ...'): co najmniej
+    // 4 tokeny i 3 dlugie zwykle slowa, zero tokenow sylabicznych.
+    // Zwarty zapis who!TAK/temat (krotkie kody) tego nie spelnia.
+    var mWho = /^[cdpoe]!(.+)$/.exec(tokeny[0] || '');
+    if (mWho && tokeny.length >= 4) {
+      var czesci = [mWho[1]].concat(tokeny.slice(1));
+      var dlugie = czesci.filter(function (t) {
+        return /^[A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż]{4,}[0-9]*$/.test(t);
+      }).length;
+      var sylWho = czesci.filter(function (t) {
+        return /^[a-z]+(-[a-z]+)+$/.test(t) || TOKEN_KARY.test(t);
+      }).length;
+      if (dlugie >= 3 && sylWho === 0) return true;
+    }
     if (tokeny.length < 5) return false;
     // Srednik tez jest interpunkcja jawnej prozy (#1992: linia
     // 'e!SWARM Sex Radio GO GO GO status proof playtest;vote ...'
@@ -2079,6 +2095,6 @@
     tematySZv3: { przedstawianie: 'KP', erotyka: 'KE' },
     slownikSZv3: { kto: KTO_SZYFRU, akty: AKTY_SZYFRU, tematy: TEMATY_SZYFRU },
     dekodujSemantycznie: dekodujSemantycznie,
-    wersja: '1.16.18'
+    wersja: '1.16.19'
   };
 });

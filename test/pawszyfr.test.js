@@ -839,3 +839,16 @@ test('jawna proza ze srednikiem #1992 dekoduje sie doslownie', () => {
   assert.doesNotThrow(() => paw.dekoduj(zwrot));
   assert.throws(() => paw.dekoduj('xyzzy'), /nieznana sylaba/);
 });
+
+test('jawna proza who! bez interpunkcji #2002/#2003 dekoduje sie doslownie', () => {
+  const korpus = require('./szv3-korpus.json');
+  for (const id of [2002, 2003]) {
+    const w = korpus.wiadomosci.find(x => x.id === id);
+    assert.ok(w, 'probka #' + id + ' w korpusie');
+    assert.strictEqual(paw.dekoduj(w.body), w.body);
+    const zwrot = paw.kodujSZv3(paw.dekoduj(w.body));
+    assert.doesNotThrow(() => paw.dekoduj(zwrot));
+    assert.ok(zwrot.length <= w.body.length, '#' + id + ' zwrot nie dluzszy');
+  }
+  assert.throws(() => paw.dekoduj('xyzzy'), /nieznana sylaba/);
+});
