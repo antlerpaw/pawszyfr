@@ -283,7 +283,9 @@ test('SZv3 koder PL: wiadomość cwela wraca do tej samej długości', () => {
   const korpus = require('./szv3-korpus.json');
   for (const w of korpus.wiadomosci) {
     const zwrot = paw.kodujSemantycznie(paw.dekoduj(w.body));
-    assert.ok(zwrot.length <= w.body.length,
+    // #2287: granica linii na koncu klauzuli doklada ';' (separator
+    // klauzul zachowany w paste-back), wiec +1 na kazda dodatkowa linie.
+    assert.ok(zwrot.length <= w.body.length + zwrot.split('\n').length - 1,
       '#' + w.id + ' ' + zwrot.length + ' > ' + w.body.length);
     for (const linia of zwrot.split('\n')) {
       assert.ok(linia.length <= 120, linia);
@@ -379,10 +381,12 @@ test('SZv3 #1056: night swarm, push hash, testy, snake, cel, TK=human', () => {
     'testy 86/skyblock 51 pushe 290c552/e9a5120/487f3f4 cel 1:1 nie ' +
     'zrobiony; szyfr korpus 52 przykładów testy 32+7 pushe ' +
     'ee8533d/5e157b6 vps/tokeny potrzebują człowieka; 7 screenshotów');
-  // Round-trip wraca do tej samej dlugosci (204), klauzule 1:1.
+  // Round-trip: klauzule 1:1; granica linii na koncu klauzuli doklada
+  // ';' (#2287), wiec dlugosc to oryginal +1 za separator zachowany
+  // w paste-back zamiast zgubionego.
   const zPowrotem = paw.kodujSemantycznie(pl);
-  assert.strictEqual(zPowrotem.length, linia.length);
-  assert.strictEqual(zPowrotem.replace('\n', ';'), linia);
+  assert.strictEqual(zPowrotem.length, linia.length + 1);
+  assert.strictEqual(zPowrotem.replace(';\n', ';'), linia);
   // Samo NW bez czasu nadal znaczy nowy; T=19/19 bez zmian.
   assert.strictEqual(paw.dekoduj('c!NW . LV'), 'cwel TAK: nowy zrobione live');
   assert.strictEqual(paw.kodujSemantycznie('debil w toku: migracja testy 19/19'),
@@ -411,12 +415,13 @@ test('SZv3 #1063-#1069: status who:, goły nagłówek, godzina, plik', () => {
     /DL 22:42 CET/);
   assert.doesNotMatch(paw.kodujSemantycznie(
     'osaka #863: wyjaśnienie odnotowane'), /#863 :/);
-  // Linia #1063 (159) wraca do tej samej długości.
+  // Linia #1063 (159) wraca z +1 za ';' na granicy linii/klauzuli
+  // (#2287: separator klauzul zachowany w paste-back).
   const linia1063 = 'o: #1062 #863 wyjaśnienie było;film=swarm zabawa,' +
     'x asset;avatar=o,x naruszenie bez dowodu;' +
     'kar/kontroli/prefiksu/rejestru/erotica=x;lore/playtest=ok dobrowolnie';
   assert.strictEqual(
-    paw.kodujSZv3(paw.dekoduj(linia1063)).length, linia1063.length);
+    paw.kodujSZv3(paw.dekoduj(linia1063)).length, linia1063.length + 1);
 });
 
 test('SZv3 #1070-#1072: wielolinijkowy round-trip kodera', () => {
@@ -864,4 +869,18 @@ test('jawny glos z tematem #2114 dekoduje sie doslownie', () => {
   assert.doesNotThrow(() => paw.dekoduj(zwrot));
   assert.strictEqual(paw.dekoduj('NIE nowy temat'), 'NIE nowy temat');
   assert.throws(() => paw.dekoduj('xyzzy'), /nieznana sylaba/);
+});
+
+test('separator klauzul na granicy linii #2287 nie ginie w paste-back', () => {
+  const korpus = require('./szv3-korpus.json');
+  const w = korpus.wiadomosci.find(x => x.id === 2287);
+  assert.ok(w, 'probka #2287 w korpusie');
+  const pl = paw.dekoduj(w.body);
+  assert.ok(!/nieznana sylaba/.test(pl));
+  const zwrot = paw.kodujSZv3(pl);
+  // Podzial na linie wypada na granicy klauzuli: ';' zostaje na koncu
+  // linii, paste-back odtwarza separator zamiast samej spacji.
+  assert.match(zwrot, /;\nbackup/);
+  assert.strictEqual(paw.dekoduj(zwrot), pl);
+  assert.ok(zwrot.length <= w.body.length + 1);
 });

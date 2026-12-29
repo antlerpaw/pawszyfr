@@ -2017,35 +2017,58 @@
         }).filter(Boolean).join(' ');
       }).filter(Boolean);
       // Dluga klauzula dzieli sie na tokenach, zeby trzymac limit linii.
+      // Jednostka pamieta, czy konczy klauzule (#2287: separator ';'
+      // miedzy klauzulami ginal, gdy podzial na linie wypadal dokladnie
+      // na granicy klauzuli, a paste-back laczyl je sama spacja).
       var jednostki = [];
       klauzule.forEach(function (klauzula) {
-        if (klauzula.length <= 120 &&
+        // 119, nie 120: ostatni kawalek klauzuli moze dostac ';' na
+        // koncu linii (#2287) i linia ma zostac w limicie 120.
+        if (klauzula.length <= 119 &&
             klauzula.split(/\s+/).filter(Boolean).length <= 16) {
-          jednostki.push(klauzula); return;
+          jednostki.push({ tekst: klauzula, koniecKlauzuli: true });
+          return;
         }
         var kawalek = [];
         klauzula.split(/\s+/).filter(Boolean).forEach(function (token) {
           var proba = kawalek.concat(token);
-          if (kawalek.length && (proba.join(' ').length > 120 ||
+          if (kawalek.length && (proba.join(' ').length > 119 ||
               proba.length > 16)) {
-            jednostki.push(kawalek.join(' ')); kawalek = [token];
+            jednostki.push({ tekst: kawalek.join(' '),
+              koniecKlauzuli: false });
+            kawalek = [token];
           } else kawalek = proba;
         });
-        if (kawalek.length) jednostki.push(kawalek.join(' '));
+        if (kawalek.length) {
+          jednostki.push({ tekst: kawalek.join(' '),
+            koniecKlauzuli: true });
+        }
       });
       klauzule = jednostki;
       // Limit SZv3: <=120 znakow i <=16 tokenow na linie.
       var biezaca = [];
-      klauzule.forEach(function (klauzula) {
+      klauzule.forEach(function (klauzula, idx) {
         var proba = biezaca.concat(klauzula);
-        var linia = proba.join(';');
-        if (biezaca.length && (linia.length > 120 ||
+        var linia = proba.map(function (j) { return j.tekst; }).join(';');
+        // +1 rezerwy na ';' konca klauzuli na granicy linii (#2287).
+        var rezerwa = klauzula.koniecKlauzuli &&
+          idx < klauzule.length - 1 ? 1 : 0;
+        if (biezaca.length && (linia.length + rezerwa > 120 ||
             linia.split(/[;\s]+/).filter(Boolean).length > 16)) {
-          linie.push(biezaca.join(';'));
+          // Granica linii na koncu klauzuli: ';' na koncu linii,
+          // zeby dekoder odtworzyl separator klauzul po paste-back.
+          var zamknieta = biezaca.map(function (j) {
+            return j.tekst;
+          }).join(';');
+          if (biezaca[biezaca.length - 1].koniecKlauzuli &&
+              idx < klauzule.length) zamknieta += ';';
+          linie.push(zamknieta);
           biezaca = [klauzula];
         } else biezaca = proba;
       });
-      if (biezaca.length) linie.push(biezaca.join(';'));
+      if (biezaca.length) {
+        linie.push(biezaca.map(function (j) { return j.tekst; }).join(';'));
+      }
     });
     return linie.join('\n');
   }
@@ -2102,6 +2125,6 @@
     tematySZv3: { przedstawianie: 'KP', erotyka: 'KE' },
     slownikSZv3: { kto: KTO_SZYFRU, akty: AKTY_SZYFRU, tematy: TEMATY_SZYFRU },
     dekodujSemantycznie: dekodujSemantycznie,
-    wersja: '1.16.20'
+    wersja: '1.16.21'
   };
 });
