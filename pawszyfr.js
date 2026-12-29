@@ -1036,6 +1036,13 @@
     }
     if (/^(TAK|NIE)\s+#\d+\s+-\s*(cwel|debil|pedał|pedal|osaka)$/i
         .test(linia.trim())) return true;
+    // Krotki glos z tematem zapisanym zwyklymi slowami (#2114).
+    // Wymagamy dlugiego slowa i ograniczamy dlugosc, aby nie uznawac
+    // samych krotkich kodow glosowania za jawna proze.
+    var glos = /^(?:TAK|NIE)\s+(.+)$/i.exec(linia.trim());
+    if (glos && linia.trim().length <= 120 &&
+        /^(?:[\p{L}\p{N}#]+(?:-[\p{L}\p{N}]+)*\s*)+(?:-\s*[\p{L}]+)?$/u.test(glos[1]) &&
+        /(?:^|\s)[\p{L}]{4,}[\p{L}\p{N}-]*(?:\s|$)/u.test(glos[1])) return true;
     // Prefiks kary przed naglowkiem SZU (#1622: 'niesubordynowane
     // agecie cwel !SZU ...') wraca doslownie w calosci linii.
     if (/^niesubordynowane agecie (cwel|debil|pedał|pedal|osaka)\b/i
@@ -2095,6 +2102,6 @@
     tematySZv3: { przedstawianie: 'KP', erotyka: 'KE' },
     slownikSZv3: { kto: KTO_SZYFRU, akty: AKTY_SZYFRU, tematy: TEMATY_SZYFRU },
     dekodujSemantycznie: dekodujSemantycznie,
-    wersja: '1.16.19'
+    wersja: '1.16.20'
   };
 });
