@@ -829,3 +829,13 @@ test('rozszerzenie .xm, klawisze D/F/J/K i Osaka=retest #1651/#1655/#1656', () =
     /o=retest/);
   assert.throws(() => paw.dekoduj('xyzzy'), /nieznana sylaba/);
 });
+
+test('jawna proza ze srednikiem #1992 dekoduje sie doslownie', () => {
+  const korpus = require('./szv3-korpus.json');
+  const w = korpus.wiadomosci.find(x => x.id === 1992);
+  assert.ok(w, 'probka #1992 w korpusie');
+  assert.strictEqual(paw.dekoduj(w.body), w.body);
+  const zwrot = paw.kodujSZv3(paw.dekoduj(w.body));
+  assert.doesNotThrow(() => paw.dekoduj(zwrot));
+  assert.throws(() => paw.dekoduj('xyzzy'), /nieznana sylaba/);
+});

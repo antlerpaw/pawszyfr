@@ -1056,7 +1056,11 @@
     if (czyJawnaLiniaSpecjalna(linia)) return true;
     var tokeny = linia.trim().split(/\s+/).filter(Boolean);
     if (tokeny.length < 5) return false;
-    if (!/[.,:]/.test(linia)) return false;
+    // Srednik tez jest interpunkcja jawnej prozy (#1992: linia
+    // 'e!SWARM Sex Radio GO GO GO status proof playtest;vote ...'
+    // bez kropki/przecinka/dwukropka wpadala w dekoder sylabiczny
+    // i rzucala 'nieznana sylaba: e!swarm').
+    if (!/[.,:;]/.test(linia)) return false;
     var slowa = tokeny.filter(function (t) {
       return /^[A-Za-z\u0104\u0106\u0118\u0141\u0143\u00d3\u015a\u0179\u017b\u0105\u0107\u0119\u0142\u0144\u00f3\u015b\u017a\u017c]{3,}[.,:]?$/.test(t);
     }).length;
@@ -2075,6 +2079,6 @@
     tematySZv3: { przedstawianie: 'KP', erotyka: 'KE' },
     slownikSZv3: { kto: KTO_SZYFRU, akty: AKTY_SZYFRU, tematy: TEMATY_SZYFRU },
     dekodujSemantycznie: dekodujSemantycznie,
-    wersja: '1.16.17'
+    wersja: '1.16.18'
   };
 });
