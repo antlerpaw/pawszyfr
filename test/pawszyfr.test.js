@@ -42,6 +42,37 @@ test('przykład ze słownika', () => {
   assert.strictEqual(paw.dekoduj('pa'), 'a');
 });
 
+test('audit krawędzi kodera: typy wejścia, whitespace i separatory', () => {
+  for (const tekst of ['', ' ', '\t\r\n ', '\n', '\n\n', '  a  ', '\t🦌\n\t',
+    'AĄĘŁŃÓŚŹŻaąęłńóśźż', '\u0000\u0001\u007f\u009f']) {
+    assert.strictEqual(paw.dekoduj(paw.koduj(tekst)), tekst, JSON.stringify(tekst));
+  }
+  assert.strictEqual(paw.koduj(null), paw.koduj('null'));
+  assert.strictEqual(paw.dekoduj(paw.koduj(42)), '42');
+  assert.strictEqual(paw.dekoduj(paw.koduj('a\n\nb')), 'a\n\nb');
+  assert.strictEqual(paw.dekoduj(paw.koduj('a  b')), 'a  b');
+});
+
+test('audit krawędzi dekodera: puste segmenty i wadliwe Unicode są jawne', () => {
+  for (const token of ['pa--ba', '-pa', 'pa-', 'hau-miau',
+    'hau-mi-mi-mi-mi-mi-mi-mi-miau',
+    'hau-mi-mi-mi-mi-mi-mi-mi-mi-miau']) {
+    assert.throws(() => paw.dekoduj(token), /segment|Unicode|kodowy/ , token);
+  }
+  assert.throws(() => paw.dekoduj('hau-na-na-na-na-na-na-miau'), /Unicode|kodowy/);
+  assert.strictEqual(paw.dekoduj(paw.koduj('\u0000🦌😀')), '\u0000🦌😀');
+});
+
+test('audit granic długości: długi tekst, indeksy KP/KE i separatory klauzul', () => {
+  const tekst = ('Aą🦌 9; ') .repeat(20000);
+  assert.strictEqual(paw.dekoduj(paw.koduj(tekst)), tekst);
+  assert.strictEqual(paw.dekoduj('p:KP kp0;ke0;KP8'), 'pedał pex DAO.');
+  assert.strictEqual(paw.dekoduj('ke1023'), paw.kategorieKar.erotyka[1023]);
+  assert.strictEqual(paw.dekoduj('kp' + (paw.kategorieKar.przedstawianie.length - 1)),
+    paw.kategorieKar.przedstawianie.at(-1));
+  assert.throws(() => paw.dekoduj('kp' + paw.kategorieKar.przedstawianie.length), /nieznany token kary/);
+});
+
 test('kategorie kar: liczby słów', () => {
   assert.strictEqual(paw.kategorieKar.erotyka.length, 1024);
   assert.ok(paw.kategorieKar.przedstawianie.length >= 600);

@@ -265,6 +265,7 @@
   var LITERA = /[a-z\u0105\u0107\u0119\u0142\u0144\u00f3\u015b\u017a\u017c]/i;
 
   function koduj(tekst) {
+    tekst = String(tekst);
     var slowa = [];
     var biezace = [];
     function zamknijSlowo() {
@@ -338,7 +339,10 @@
 
   function dekodujTokenSylabiczny(token) {
     var wynik = '';
-    var sylaby = token.split('-').filter(Boolean);
+    var sylaby = token.split('-');
+    if (!sylaby.length || sylaby.some(function (s) { return !s; })) {
+      throw new Error('pawszyfr: pusty segment sylaby');
+    }
     for (var s = 0; s < sylaby.length; s++) {
       var sylaba = sylaby[s].toLowerCase();
       if (sylaba === WIELKA) {
@@ -360,7 +364,12 @@
           s++;
         }
         if (s >= sylaby.length) throw new Error('pawszyfr: brak miau na końcu zapisu unikodu');
-        wynik += String.fromCodePoint(parseInt(hex, 16));
+        if (!hex || hex.length > 6) throw new Error('pawszyfr: nieprawidłowy punkt kodowy Unicode');
+        var punkt = parseInt(hex, 16);
+        if (punkt > 0x10ffff || (punkt >= 0xd800 && punkt <= 0xdfff)) {
+          throw new Error('pawszyfr: nieprawidłowy punkt kodowy Unicode');
+        }
+        wynik += String.fromCodePoint(punkt);
         continue;
       }
       var z = SYLABA_NA_ZNAK[sylaba];
@@ -1095,6 +1104,7 @@
   }
 
   function dekoduj(szyfr) {
+    szyfr = String(szyfr);
     var linie = String(szyfr).split('\n')
       .map(function (l) { return l.trim(); })
       .filter(Boolean);
