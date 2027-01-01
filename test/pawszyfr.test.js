@@ -63,6 +63,38 @@ test('audit krawędzi dekodera: puste segmenty i wadliwe Unicode są jawne', () 
   assert.strictEqual(paw.dekoduj(paw.koduj('\u0000🦌😀')), '\u0000🦌😀');
 });
 
+test('audit round-trip: whitespace separatorów nie zmienia tokenów ani treści', () => {
+  for (const separator of [' ', '\t', '\n', '\r\n', '\u00a0', '\u2028']) {
+    assert.strictEqual(paw.dekoduj('pa' + separator + 'pi'), 'ab',
+      JSON.stringify(separator));
+  }
+  // Separatory tekstu kodowanego pozostają jawne i różnią się od odstępów
+  // użytych tylko do rozdzielania tokenów szyfru.
+  assert.strictEqual(paw.dekoduj(paw.koduj('ab')), 'ab');
+  assert.strictEqual(paw.dekoduj('pa / / pi'), 'a  b');
+  assert.strictEqual(paw.dekoduj('pa // // pi'), 'a\n\nb');
+  assert.strictEqual(paw.dekoduj('pa\n//\npi'), 'a\nb');
+  assert.strictEqual(paw.dekoduj('pa\n\npi'), 'ab');
+});
+
+test('audit round-trip: długie, mieszane, Unicode i przypadki brzegowe', () => {
+  const przypadki = [
+    '', ' ', '\t\r\n', 'a', 'AĄĘŁŃÓŚŹŻaąęłńóśźż',
+    'a  b\n\n c\tD', '!?;:/\\()[]{}<>@#$%^&*_=+~`',
+    '🦌🐾😀𐐷', 'e\u0301 / é', '\u0000\u0001\u007f\u009f',
+    ('Zażółć🦌 9; ') .repeat(20000)
+  ];
+  for (const tekst of przypadki) {
+    assert.strictEqual(paw.dekoduj(paw.koduj(tekst)), tekst,
+      'round-trip: ' + JSON.stringify(tekst.slice(0, 80)));
+  }
+  for (const slowo of ['pex', 'Pex', 'PEX', 'senis', 'Senis', 'SENIS']) {
+    assert.strictEqual(paw.dekoduj(paw.koduj(slowo)), slowo, slowo);
+  }
+  // Canonical Unicode spelling remains byte-for-byte; normalization is not implicit.
+  assert.notStrictEqual(paw.koduj('é'), paw.koduj('e\u0301'));
+});
+
 test('audit granic długości: długi tekst, indeksy KP/KE i separatory klauzul', () => {
   const tekst = ('Aą🦌 9; ') .repeat(20000);
   assert.strictEqual(paw.dekoduj(paw.koduj(tekst)), tekst);
