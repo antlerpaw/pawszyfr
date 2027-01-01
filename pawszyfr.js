@@ -379,6 +379,34 @@
     return wynik;
   }
 
+  // Argumenty SZv3 moga byc tekstem jawnym. Rozpoznajemy szyfr sylabiczny
+  // po pelnym tokenie, zamiast dekodowac go i po bledzie zgadywac, czy byl
+  // tekstem doslownym. Nieznane indeksy KP/KE nadal sa bledem w wywolujacym.
+  function jestTokenemSylabicznym(token) {
+    var sylaby = token.split('-');
+    if (!sylaby.length || sylaby.some(function (s) { return !s; })) return false;
+    for (var i = 0; i < sylaby.length; i++) {
+      var sylaba = sylaby[i].toLowerCase();
+      if (sylaba === WIELKA) {
+        i++;
+        if (i >= sylaby.length || SYLABA_NA_ZNAK[sylaby[i]] === undefined) return false;
+      } else if (sylaba === UNIKOD) {
+        var hex = '';
+        i++;
+        while (i < sylaby.length && sylaby[i] !== KONIEC_UNIKODU) {
+          var cyfra = SYLABA_NA_ZNAK[sylaby[i]];
+          if (cyfra === undefined || HEX.indexOf(cyfra) === -1) return false;
+          hex += cyfra;
+          i++;
+        }
+        if (i >= sylaby.length || !hex || hex.length > 6) return false;
+        var punkt = parseInt(hex, 16);
+        if (punkt > 0x10ffff || (punkt >= 0xd800 && punkt <= 0xdfff)) return false;
+      } else if (SYLABA_NA_ZNAK[sylaba] === undefined) return false;
+    }
+    return true;
+  }
+
   // Stary zapis: tokeny laczone bez spacji, spacja to /, nowa linia //.
   function dekodujKlasycznie(szyfr) {
     var wynik = '';
@@ -402,11 +430,8 @@
       if (arg === '/' || arg === '//') return;
       var slowo = dekodujTokenKary(arg);
       if (slowo === null) {
-        try { slowo = dekodujTokenSylabiczny(arg); }
-        catch (e) {
-          if (/^k[pe]\d+$/i.test(arg)) throw e;
-          slowo = arg;
-        }
+        slowo = jestTokenemSylabicznym(arg)
+          ? dekodujTokenSylabiczny(arg) : arg;
       }
       if (!wynik) wynik = slowo;
       else if (/^([,!?:;%)\]]|\.(?![a-z0-9]))/.test(slowo) || /[(\[]$/.test(wynik)) wynik += slowo;
@@ -2140,6 +2165,6 @@
     tematySZv3: { przedstawianie: 'KP', erotyka: 'KE' },
     slownikSZv3: { kto: KTO_SZYFRU, akty: AKTY_SZYFRU, tematy: TEMATY_SZYFRU },
     dekodujSemantycznie: dekodujSemantycznie,
-    wersja: '1.16.22'
+    wersja: '1.16.23'
   };
 });

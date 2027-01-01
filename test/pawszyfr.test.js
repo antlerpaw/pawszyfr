@@ -239,6 +239,17 @@ test('SZv3: krótkie argumenty sylabiczne nie trafiają do dekodera semantyczneg
   assert.strictEqual(paw.dekoduj('c?SZ NW'), 'cwel propozycja: szyfr nowy');
 });
 
+test('SZv3 argumenty: tylko kompletne tokeny sylabiczne są dekodowane', () => {
+  assert.strictEqual(paw.dekoduj('p:SZ pa pi'), 'a b.');
+  assert.strictEqual(paw.dekoduj('p:SZ pa-ba'), 'ad.');
+  assert.strictEqual(paw.dekoduj('p:SZ custom-token'), 'custom-token.');
+  assert.strictEqual(paw.dekoduj('p:SZ hau-mi-mi-miau'), '\u0000.');
+  assert.throws(() => paw.dekoduj('p:SZ kp' + paw.kategorieKar.przedstawianie.length),
+    /nieznany token kary/);
+  assert.throws(() => paw.dekoduj('p:SZ ke' + paw.kategorieKar.erotyka.length),
+    /nieznany token kary/);
+});
+
 test('SZv3: gołe tokeny kar i wejście mieszane', () => {
   assert.strictEqual(paw.dekoduj('Ke21 ke22;ke970'), 'Kochany proszę zostań');
   const mieszane = [
