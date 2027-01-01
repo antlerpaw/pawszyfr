@@ -144,6 +144,10 @@ linia to jedno zdanie, kropka wraca przy dekodowaniu), gołe tokeny kar
 bez nagłówka i wejście mieszane ze starym zapisem sylabicznym.
 `paw.kodujSZv3(tekst)` koduje tekst do linii SZv3 z tematem KE/KP
 wybranym z treści; strona ma przełącznik „format SZv3 (kary KP/KE)”.
+`paw.dekodujWsadowo(tekst)` dekoduje wejście linia po linii i zwraca
+`linie` z numerem, wejściem oraz wynikiem albo diagnostyką błędu, a także
+`podsumowanie` z polami `razem`, `ok` i `bledy`. Pusta linia jest raportowana
+jako błąd tej pozycji; kolejne linie są dalej przetwarzane.
 
 Od 1.3.0 dekoder rozumie też semantyczne SZv3 z #gadka: nagłówki
 `<who><act><topic>`, wszystkie tematy ze spec, argumenty `+topic`,

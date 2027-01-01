@@ -1266,6 +1266,34 @@
     return wynik;
   }
 
+  // Dekodowanie wsadowe celowo traktuje każdą fizyczną linię osobno,
+  // aby błąd jednej pozycji nie ukrywał wyników pozostałych.
+  function dekodujWsadowo(szyfr) {
+    var linie = String(szyfr).split(/\r?\n/);
+    var wyniki = linie.map(function (linia, indeks) {
+      if (!linia.trim()) {
+        return { linia: indeks + 1, wejscie: linia, ok: false,
+          blad: 'pusta linia' };
+      }
+      try {
+        return { linia: indeks + 1, wejscie: linia, ok: true,
+          wynik: dekoduj(linia) };
+      } catch (e) {
+        return { linia: indeks + 1, wejscie: linia, ok: false,
+          blad: e && e.message ? e.message : String(e) };
+      }
+    });
+    var poprawne = wyniki.filter(function (w) { return w.ok; }).length;
+    return {
+      linie: wyniki,
+      podsumowanie: {
+        razem: wyniki.length,
+        ok: poprawne,
+        bledy: wyniki.length - poprawne
+      }
+    };
+  }
+
   // Koder SZv3 dla kategorii kar: linie <who><act><topic> z tokenami
   // ke<indeks>/kp<indeks> jako argumentami, klauzula po ;, limit
   // 16 tokenow i 120 znakow na linie. Temat wybierany z tresci:
@@ -2193,6 +2221,7 @@
     kodujSemantycznie: kodujSemantycznie,
     kodujSZv3: kodujSZv3,
     dekoduj: dekoduj,
+    dekodujWsadowo: dekodujWsadowo,
     slownik: ZNAK_NA_SYLABE,
     znakiSpecjalne: { wielkaLitera: WIELKA, unikod: UNIKOD, koniecUnikodu: KONIEC_UNIKODU },
     kategorieKar: KATEGORIE_KAR,
@@ -2201,6 +2230,6 @@
     tematySZv3: { przedstawianie: 'KP', erotyka: 'KE' },
     slownikSZv3: { kto: KTO_SZYFRU, akty: AKTY_SZYFRU, tematy: TEMATY_SZYFRU },
     dekodujSemantycznie: dekodujSemantycznie,
-    wersja: '1.16.24'
+    wersja: '1.16.25'
   };
 });

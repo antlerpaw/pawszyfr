@@ -3,6 +3,36 @@ const test = require('node:test');
 const assert = require('node:assert');
 const paw = require('../pawszyfr.js');
 
+test('dekodowanie wsadowe raportuje wszystkie linie i zachowuje diagnostykę', () => {
+  const raport = paw.dekodujWsadowo([
+    paw.koduj('syntetyczny test'),
+    'xyzzy',
+    '',
+    'p:KP kp0',
+    'p:KE ke0',
+    'p:KE ke1024'
+  ].join('\n'));
+
+  assert.deepStrictEqual(raport.podsumowanie, { razem: 6, ok: 3, bledy: 3 });
+  assert.deepStrictEqual(raport.linie.map((w) => w.ok),
+    [true, false, false, true, true, false]);
+  assert.strictEqual(raport.linie[0].wynik, 'syntetyczny test');
+  assert.match(raport.linie[1].blad,
+    /nieznana sylaba: xyzzy.*token 1/);
+  assert.strictEqual(raport.linie[2].blad, 'pusta linia');
+  assert.strictEqual(raport.linie[3].wynik, paw.dekoduj('p:KP kp0'));
+  assert.strictEqual(raport.linie[4].wynik, paw.dekoduj('p:KE ke0'));
+  assert.match(raport.linie[5].blad, /nieznany token kary/);
+  assert.deepStrictEqual(raport.linie.map((w) => w.linia), [1, 2, 3, 4, 5, 6]);
+});
+
+test('dekodowanie wsadowe zachowuje końcową pustą pozycję i CRLF', () => {
+  const raport = paw.dekodujWsadowo('pa\r\n');
+  assert.strictEqual(raport.podsumowanie.razem, 2);
+  assert.strictEqual(raport.linie[0].wynik, 'a');
+  assert.strictEqual(raport.linie[1].blad, 'pusta linia');
+});
+
 const PRZYKLADY = [
   'cześć',
   'Zażółć gęślą jaźń!',
