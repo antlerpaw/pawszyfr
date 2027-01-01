@@ -1116,7 +1116,12 @@
         var kary = args.length && args.every(function (t) {
           return TOKEN_KARY.test(t) || /^[a-z]+(-[a-z]+)+$/.test(t);
         });
-        if (nag[3] === 'KE' || nag[3] === 'KP' || kary) return 'szv3';
+        var sylabiczne = args.length && args.every(function (arg) {
+          if (TOKEN_KARY.test(arg)) return true;
+          try { dekodujTokenSylabiczny(arg); return true; }
+          catch (e) { return false; }
+        });
+        if (nag[3] === 'KE' || nag[3] === 'KP' || kary || sylabiczne) return 'szv3';
         return 'semantyczny';
       }
       var tokeny = linia.split(/[;\s]+/).filter(Boolean);
@@ -2135,6 +2140,6 @@
     tematySZv3: { przedstawianie: 'KP', erotyka: 'KE' },
     slownikSZv3: { kto: KTO_SZYFRU, akty: AKTY_SZYFRU, tematy: TEMATY_SZYFRU },
     dekodujSemantycznie: dekodujSemantycznie,
-    wersja: '1.16.21'
+    wersja: '1.16.22'
   };
 });

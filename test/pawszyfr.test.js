@@ -228,6 +228,17 @@ test('SZv3: nagłówki innych who/aktów i tematy KP/SZ', () => {
     'pedał, zdrajca DAO, który ustawił logo bez głosowania, melduje:');
 });
 
+test('SZv3: krótkie argumenty sylabiczne nie trafiają do dekodera semantycznego', () => {
+  for (const tekst of ['(miłość)', 'a/b', 'Miłość?!']) {
+    const kod = paw.kodujSZv3(tekst);
+    assert.strictEqual(paw.dekoduj(kod), tekst + (/[.!?]$/.test(tekst) ? '' : '.'),
+      kod);
+  }
+  assert.strictEqual(paw.dekoduj('p:SZ pa'), 'a.');
+  // Kody semantyczne z argumentami niebędącymi sylabami zachowują dotychczasową ścieżkę.
+  assert.strictEqual(paw.dekoduj('c?SZ NW'), 'cwel propozycja: szyfr nowy');
+});
+
 test('SZv3: gołe tokeny kar i wejście mieszane', () => {
   assert.strictEqual(paw.dekoduj('Ke21 ke22;ke970'), 'Kochany proszę zostań');
   const mieszane = [
