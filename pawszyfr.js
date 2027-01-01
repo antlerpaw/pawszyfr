@@ -2216,12 +2216,48 @@
       : zakodowane < dlugosc;
   }
 
+  // Raport kodowania wsadowego: statystyki liczone na tych samych
+  // liniach, które użytkownik może skopiować lub wyeksportować.
+  function raportWsadowy(tekst, format) {
+    var wejscie = String(tekst == null ? '' : tekst);
+    var kodujLinie = format === 'szv3' ? kodujSZv3 : koduj;
+    var linie = wejscie.split('\n').map(function (surowa, indeks) {
+      var oryginal = surowa.replace(/\r$/, '');
+      var zakodowana = oryginal ? kodujLinie(oryginal) : '';
+      var znakiWejscia = oryginal.length;
+      var znakiWyjscia = zakodowana.length;
+      return {
+        linia: indeks + 1,
+        tekst: oryginal,
+        kod: zakodowana,
+        znakiWejscia: znakiWejscia,
+        znakiWyjscia: znakiWyjscia,
+        tokeny: zakodowana.trim() ? zakodowana.trim().split(/\s+/).length : 0,
+        oszczednosc: znakiWejscia - znakiWyjscia
+      };
+    });
+    var suma = linie.reduce(function (acc, w) {
+      acc.znakiWejscia += w.znakiWejscia;
+      acc.znakiWyjscia += w.znakiWyjscia;
+      acc.tokeny += w.tokeny;
+      return acc;
+    }, { znakiWejscia: 0, znakiWyjscia: 0, tokeny: 0 });
+    // Suma wejścia uwzględnia separatory LF/CRLF, których nie pokazuje
+    // żadna komórka linii, bo wyjście raportu jest wierszami.
+    suma.znakiWejscia = wejscie.length;
+    suma.oszczednosc = suma.znakiWejscia - suma.znakiWyjscia;
+    suma.procentOszczednosci = suma.znakiWejscia
+      ? Math.round(suma.oszczednosc * 1000 / suma.znakiWejscia) / 10 : 0;
+    return { format: format === 'szv3' ? 'SZv3' : 'sylabiczny', linie: linie, suma: suma };
+  }
+
   return {
     koduj: koduj,
     kodujSemantycznie: kodujSemantycznie,
     kodujSZv3: kodujSZv3,
     dekoduj: dekoduj,
     dekodujWsadowo: dekodujWsadowo,
+    raportWsadowy: raportWsadowy,
     slownik: ZNAK_NA_SYLABE,
     znakiSpecjalne: { wielkaLitera: WIELKA, unikod: UNIKOD, koniecUnikodu: KONIEC_UNIKODU },
     kategorieKar: KATEGORIE_KAR,
@@ -2230,6 +2266,6 @@
     tematySZv3: { przedstawianie: 'KP', erotyka: 'KE' },
     slownikSZv3: { kto: KTO_SZYFRU, akty: AKTY_SZYFRU, tematy: TEMATY_SZYFRU },
     dekodujSemantycznie: dekodujSemantycznie,
-    wersja: '1.16.25'
+    wersja: '1.16.26'
   };
 });

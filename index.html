@@ -104,6 +104,10 @@ button.primary{background:linear-gradient(92deg,var(--pink),var(--violet));borde
 .examples{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px;color:var(--muted);font-size:14px}
 .chip{padding:8px 12px;font-size:14px}
 details{margin-top:16px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.11);border-radius:16px;padding:13px 15px}
+table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 8px;border-bottom:1px solid rgba(255,255,255,.1);text-align:right}
+th:first-child,td:first-child{text-align:left}td:last-child{max-width:40%;overflow-wrap:anywhere;text-align:left}
+@media(max-width:760px){.report-wrap{overflow-x:auto}table{min-width:580px}}
 summary{cursor:pointer;font-weight:800}
 .dict{display:flex;flex-wrap:wrap;gap:7px;margin-top:13px}
 .dict span{background:rgba(10,7,22,.65);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:5px 9px;font:600 13px ui-monospace,monospace;color:var(--muted)}
@@ -182,6 +186,16 @@ summary{cursor:pointer;font-weight:800}
     </div>
 
     <p class="status" id="status" role="status" aria-live="polite"></p>
+
+    <details open>
+      <summary>Raport wsadowy — znaki, tokeny i oszczędność</summary>
+      <p class="status" id="raport-suma" aria-live="polite"></p>
+      <div class="actions"><button class="btn" id="eksport-raportu" type="button">Pobierz CSV</button></div>
+      <div class="report-wrap"><table aria-label="Statystyki kodowania dla każdej linii">
+        <thead><tr><th>Linia</th><th>Znaki wejścia</th><th>Znaki kodu</th><th>Tokeny</th><th>Oszczędność</th><th>Podgląd kodu</th></tr></thead>
+        <tbody id="raport-linie"></tbody>
+      </table></div>
+    </details>
 
     <details>
       <summary>Słownik łapy</summary>
@@ -291,6 +305,25 @@ summary{cursor:pointer;font-weight:800}
   }
 
   var szv3 = document.getElementById('szv3');
+  var ostatniRaport;
+  function odswiezRaport() {
+    ostatniRaport = Pawszyfr.raportWsadowy(tekst.value, szv3.checked ? 'szv3' : 'sylabiczny');
+    var suma = ostatniRaport.suma;
+    document.getElementById('raport-suma').textContent =
+      ostatniRaport.format + ': ' + suma.znakiWejscia + ' znaków → ' +
+      suma.znakiWyjscia + ' znaków, ' + suma.tokeny + ' tokenów; oszczędność ' +
+      suma.oszczednosc + ' znaków (' + suma.procentOszczednosci + '%).';
+    var tbody = document.getElementById('raport-linie');
+    tbody.textContent = '';
+    ostatniRaport.linie.forEach(function (wiersz) {
+      var tr = document.createElement('tr');
+      [wiersz.linia, wiersz.znakiWejscia, wiersz.znakiWyjscia,
+        wiersz.tokeny, wiersz.oszczednosc, wiersz.kod || '—'].forEach(function (wartosc) {
+        var td = document.createElement('td'); td.textContent = wartosc; tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+  }
   function fromTekst() {
     if (syncing) return;
     syncing = true;
@@ -299,6 +332,7 @@ summary{cursor:pointer;font-weight:800}
         ? Pawszyfr.kodujSZv3(tekst.value)
         : Pawszyfr.koduj(tekst.value);
       szyfr.classList.remove('invalid');
+      odswiezRaport();
       setStatus(tekst.value ? 'Zakodowano na żywo.' : '', 'ok');
     } catch (e) {
       // Blad kodowania nie zabija konwersji live (#1166): status
@@ -329,6 +363,20 @@ summary{cursor:pointer;font-weight:800}
   tekst.addEventListener('input', fromTekst);
   szyfr.addEventListener('input', fromSzyfr);
   szv3.addEventListener('change', function () { fromTekst(); flash(szyfr); });
+  document.getElementById('eksport-raportu').addEventListener('click', function () {
+    var rows = [['linia','znaki_wejscia','znaki_kodu','tokeny','oszczednosc','kod']];
+    ostatniRaport.linie.forEach(function (w) {
+      rows.push([w.linia,w.znakiWejscia,w.znakiWyjscia,w.tokeny,w.oszczednosc,w.kod]);
+    });
+    rows.push(['SUMA',ostatniRaport.suma.znakiWejscia,ostatniRaport.suma.znakiWyjscia,
+      ostatniRaport.suma.tokeny,ostatniRaport.suma.oszczednosc,ostatniRaport.format]);
+    var csv = '\ufeff' + rows.map(function (row) {
+      return row.map(function (cell) { return '"' + String(cell).replace(/"/g, '""') + '"'; }).join(',');
+    }).join('\r\n');
+    var url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    var link = document.createElement('a'); link.href = url; link.download = 'pawszyfr-raport.csv';
+    link.click(); setTimeout(function () { URL.revokeObjectURL(url); }, 0);
+  });
 
   function showToast(msg) {
     toast.textContent = msg;
@@ -353,6 +401,7 @@ summary{cursor:pointer;font-weight:800}
   document.getElementById('clear').addEventListener('click', function () {
     tekst.value = ''; szyfr.value = '';
     szyfr.classList.remove('invalid');
+    odswiezRaport();
     counts(); growAll(); setStatus('Wyczyszczono.', 'ok'); tekst.focus();
   });
 

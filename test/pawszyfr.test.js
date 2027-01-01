@@ -3,6 +3,33 @@ const test = require('node:test');
 const assert = require('node:assert');
 const paw = require('../pawszyfr.js');
 
+test('raport wsadowy liczy linie, tokeny i sumy dla obu formatow', () => {
+  const plain = 'a\nZażółć';
+  const raport = paw.raportWsadowy(plain);
+  assert.strictEqual(raport.format, 'sylabiczny');
+  assert.strictEqual(raport.linie.length, 2);
+  assert.strictEqual(raport.linie[0].kod, paw.koduj('a'));
+  assert.strictEqual(raport.linie[1].tokeny, raport.linie[1].kod.split(/\s+/).length);
+  assert.strictEqual(raport.suma.znakiWejscia, plain.length);
+  assert.strictEqual(raport.suma.znakiWyjscia,
+    raport.linie.reduce((n, w) => n + w.znakiWyjscia, 0));
+  assert.strictEqual(raport.suma.oszczednosc,
+    raport.suma.znakiWejscia - raport.suma.znakiWyjscia);
+  assert.strictEqual(raport.suma.procentOszczednosci,
+    Math.round(raport.suma.oszczednosc * 1000 / plain.length) / 10);
+  const sem = paw.raportWsadowy('cwel TAK: szyfr', 'szv3');
+  assert.strictEqual(sem.format, 'SZv3');
+  assert.strictEqual(sem.linie[0].kod, paw.kodujSZv3('cwel TAK: szyfr'));
+});
+
+test('raport wsadowy zachowuje puste linie i normalizuje CRLF bez zmiany treści', () => {
+  const raport = paw.raportWsadowy('a\r\n\r\nb');
+  assert.deepStrictEqual(raport.linie.map(w => w.tekst), ['a', '', 'b']);
+  assert.strictEqual(raport.linie[1].tokeny, 0);
+  assert.strictEqual(raport.linie[1].oszczednosc, 0);
+  assert.strictEqual(paw.wersja, '1.16.26');
+});
+
 test('dekodowanie wsadowe raportuje wszystkie linie i zachowuje diagnostykę', () => {
   const raport = paw.dekodujWsadowo([
     paw.koduj('syntetyczny test'),
