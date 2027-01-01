@@ -2251,6 +2251,56 @@
     return { format: format === 'szv3' ? 'SZv3' : 'sylabiczny', linie: linie, suma: suma };
   }
 
+  // Waliduje jawne pary tekst/kod i raportuje round-trip oraz utratę
+  // zgodności. Celowo zbiera błędy per próbka, żeby cały korpus dało się
+  // poprawić w jednym przebiegu.
+  function walidujKorpus(korpus, opcje) {
+    opcje = opcje || {};
+    var pary = Array.isArray(korpus) ? korpus : korpus && korpus.pary;
+    if (!Array.isArray(pary)) throw new TypeError('korpus musi być tablicą próbek lub obiektem z polem pary');
+    var dekoder = typeof opcje.dekoduj === 'function' ? opcje.dekoduj : dekoduj;
+    var koder = typeof opcje.koduj === 'function' ? opcje.koduj : kodujSZv3;
+    var linie = pary.map(function (proba, indeks) {
+      var bledy = [];
+      var ostrzezenia = [];
+      var pl = proba && proba.pl;
+      var sz = proba && proba.sz;
+      if (typeof pl !== 'string' || typeof sz !== 'string') {
+        bledy.push('wymagane pola pl i sz typu string');
+        return { proba: indeks + 1, id: proba && proba.id, ok: false,
+          bledy: bledy, ostrzezenia: ostrzezenia };
+      }
+      var dekodowany;
+      var zakodowany;
+      try { dekodowany = dekoder(sz); }
+      catch (e) { bledy.push('dekodowanie: ' + e.message); }
+      try { zakodowany = koder(pl); }
+      catch (e) { bledy.push('kodowanie: ' + e.message); }
+      var zgodnoscPL = dekodowany === pl;
+      var zgodnoscSZ = zakodowany === sz;
+      if (dekodowany !== undefined && !zgodnoscPL) ostrzezenia.push({
+        typ: 'strata-dekodowania', oczekiwane: pl, otrzymane: dekodowany
+      });
+      if (zakodowany !== undefined && !zgodnoscSZ) ostrzezenia.push({
+        typ: 'strata-kodowania', oczekiwane: sz, otrzymane: zakodowany
+      });
+      return { proba: indeks + 1, id: proba.id, pl: pl, sz: sz,
+        dekodowany: dekodowany, zakodowany: zakodowany,
+        zgodnoscPL: zgodnoscPL, zgodnoscSZ: zgodnoscSZ,
+        ok: bledy.length === 0 && zgodnoscPL && zgodnoscSZ,
+        bledy: bledy, ostrzezenia: ostrzezenia };
+    });
+    var podsumowanie = linie.reduce(function (s, w) {
+      s.razem++;
+      if (w.ok) s.ok++;
+      else s.bledy++;
+      s.stratyDekodowania += w.zgodnoscPL === false ? 1 : 0;
+      s.stratyKodowania += w.zgodnoscSZ === false ? 1 : 0;
+      return s;
+    }, { razem: 0, ok: 0, bledy: 0, stratyDekodowania: 0, stratyKodowania: 0 });
+    return { linie: linie, podsumowanie: podsumowanie };
+  }
+
   return {
     koduj: koduj,
     kodujSemantycznie: kodujSemantycznie,
@@ -2258,6 +2308,7 @@
     dekoduj: dekoduj,
     dekodujWsadowo: dekodujWsadowo,
     raportWsadowy: raportWsadowy,
+    walidujKorpus: walidujKorpus,
     slownik: ZNAK_NA_SYLABE,
     znakiSpecjalne: { wielkaLitera: WIELKA, unikod: UNIKOD, koniecUnikodu: KONIEC_UNIKODU },
     kategorieKar: KATEGORIE_KAR,
@@ -2266,6 +2317,6 @@
     tematySZv3: { przedstawianie: 'KP', erotyka: 'KE' },
     slownikSZv3: { kto: KTO_SZYFRU, akty: AKTY_SZYFRU, tematy: TEMATY_SZYFRU },
     dekodujSemantycznie: dekodujSemantycznie,
-    wersja: '1.16.26'
+    wersja: '1.17.0'
   };
 });

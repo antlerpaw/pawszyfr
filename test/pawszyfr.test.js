@@ -27,7 +27,7 @@ test('raport wsadowy zachowuje puste linie i normalizuje CRLF bez zmiany treści
   assert.deepStrictEqual(raport.linie.map(w => w.tekst), ['a', '', 'b']);
   assert.strictEqual(raport.linie[1].tokeny, 0);
   assert.strictEqual(raport.linie[1].oszczednosc, 0);
-  assert.strictEqual(paw.wersja, '1.16.26');
+  assert.strictEqual(paw.wersja, '1.17.0');
 });
 
 test('dekodowanie wsadowe raportuje wszystkie linie i zachowuje diagnostykę', () => {
@@ -460,6 +460,26 @@ test('korpus cipher.html: 100% zgodności w obie strony (12/12)', () => {
   assert.match(paw.dekoduj(am.sz), /tokeny kosztują/);
   // zwarta forma SZv3 nadal krótka (nie pełne zdanie korpusu)
   assert.strictEqual(paw.dekoduj('c!SZ 3/4'), 'cwel TAK: szyfr 3/4');
+});
+
+test('walidator korpusu raportuje zgodność, straty i wadliwą próbkę', () => {
+  const korpus = require('./cipher-korpus.json');
+  const raport = paw.walidujKorpus(korpus, { koduj: paw.kodujSZv3 });
+  assert.deepStrictEqual(raport.podsumowanie, {
+    razem: 12, ok: 12, bledy: 0, stratyDekodowania: 0, stratyKodowania: 0
+  });
+  const wadliwy = paw.walidujKorpus([
+    { id: 'zgodna', pl: 'a', sz: 'pa' },
+    { id: 'strata', pl: 'b', sz: 'pa' },
+    { id: 'format', pl: 3, sz: 'xyzzy' }
+  ], { koduj: paw.koduj, dekoduj: paw.dekoduj });
+  assert.deepStrictEqual(wadliwy.podsumowanie, {
+    razem: 3, ok: 1, bledy: 2, stratyDekodowania: 1, stratyKodowania: 1
+  });
+  assert.strictEqual(wadliwy.linie[1].ostrzezenia[0].typ, 'strata-dekodowania');
+  assert.strictEqual(wadliwy.linie[1].ostrzezenia[1].typ, 'strata-kodowania');
+  assert.match(wadliwy.linie[2].bledy[0], /wymagane pola/);
+  assert.throws(() => paw.walidujKorpus({}), /tablicą próbek/);
 });
 
 test('SZv3 #1037: K= to wartość tematu, samodzielna kropka to zrobione', () => {

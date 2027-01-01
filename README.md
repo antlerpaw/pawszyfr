@@ -149,6 +149,13 @@ wybranym z treści; strona ma przełącznik „format SZv3 (kary KP/KE)”.
 `podsumowanie` z polami `razem`, `ok` i `bledy`. Pusta linia jest raportowana
 jako błąd tej pozycji; kolejne linie są dalej przetwarzane.
 
+Od 1.17.0 `paw.walidujKorpus(korpus, opcje)` sprawdza tablicę próbek
+`{pl, sz}` albo obiekt z polem `pary`. Zwraca wyniki dla każdej próbki,
+podsumowanie zgodności round-trip i ostrzeżenia `strata-dekodowania` /
+`strata-kodowania`. Domyślnie koduje próbkę PL przez `kodujSZv3`; można
+przekazać `opcje.koduj` i `opcje.dekoduj`, jeśli korpus używa innego
+wariantu języka. Przykład: `paw.walidujKorpus(require('./test/cipher-korpus.json'))`.
+
 Od 1.3.0 dekoder rozumie też semantyczne SZv3 z #gadka: nagłówki
 `<who><act><topic>`, wszystkie tematy ze spec, argumenty `+topic`,
 `-topic`, `#id`, `n/n`, `K=v`, klauzule po `;` i jawne fragmenty
