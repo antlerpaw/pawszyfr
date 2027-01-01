@@ -408,6 +408,28 @@
   }
 
   // Stary zapis: tokeny laczone bez spacji, spacja to /, nowa linia //.
+  function odlegloscEdycyjna(a, b) {
+    var poprzedni = Array.from({ length: b.length + 1 }, function (_, i) { return i; });
+    for (var i = 1; i <= a.length; i++) {
+      var biezacy = [i];
+      for (var j = 1; j <= b.length; j++) {
+        biezacy[j] = Math.min(biezacy[j - 1] + 1, poprzedni[j] + 1,
+          poprzedni[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      }
+      poprzedni = biezacy;
+    }
+    return poprzedni[b.length];
+  }
+
+  function sugestiaSylaby(sylaba) {
+    var kandydat = null, minimum = Infinity;
+    SYLABY.forEach(function (znana) {
+      var odleglosc = odlegloscEdycyjna(sylaba.toLowerCase(), znana);
+      if (odleglosc < minimum) { minimum = odleglosc; kandydat = znana; }
+    });
+    return minimum <= 1 ? kandydat : null;
+  }
+
   function dekodujKlasycznie(szyfr) {
     var wynik = '';
     var tokeny = szyfr.split(/\s+/).filter(Boolean);
@@ -416,7 +438,21 @@
       if (token === '/') { wynik += ' '; continue; }
       if (token === '//') { wynik += '\n'; continue; }
       var kara = dekodujTokenKary(token);
-      wynik += kara !== null ? kara : dekodujTokenSylabiczny(token);
+      if (kara !== null) { wynik += kara; continue; }
+      try {
+        wynik += dekodujTokenSylabiczny(token);
+      } catch (blad) {
+        var szczegoly = /nieznana sylaba: (.+)$/.exec(blad.message);
+        var pozycja = 'token ' + (t + 1);
+        if (szczegoly) {
+          var segment = token.toLowerCase().split('-').indexOf(szczegoly[1]);
+          if (segment >= 0) pozycja += ', segment ' + (segment + 1);
+          var sugestia = sugestiaSylaby(szczegoly[1]);
+          if (sugestia) blad.message += ' (czy chodziło o ' + sugestia + '?)';
+        }
+        blad.message += ' (' + pozycja + ')';
+        throw blad;
+      }
     }
     return wynik;
   }
@@ -2165,6 +2201,6 @@
     tematySZv3: { przedstawianie: 'KP', erotyka: 'KE' },
     slownikSZv3: { kto: KTO_SZYFRU, akty: AKTY_SZYFRU, tematy: TEMATY_SZYFRU },
     dekodujSemantycznie: dekodujSemantycznie,
-    wersja: '1.16.23'
+    wersja: '1.16.24'
   };
 });

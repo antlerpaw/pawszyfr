@@ -36,6 +36,13 @@ test('nieznana sylaba rzuca błąd', () => {
   assert.throws(() => paw.dekoduj('xyzzy'), /nieznana sylaba/);
 });
 
+test('błąd sylaby podaje pozycję i bliską podpowiedź', () => {
+  assert.throws(() => paw.dekoduj('pa pa-pax'),
+    /nieznana sylaba: pax.*czy chodziło o pa.*token 2, segment 2/);
+  assert.throws(() => paw.dekoduj('pa xyzzy'),
+    /nieznana sylaba: xyzzy.*token 2/);
+});
+
 test('przykład ze słownika', () => {
   // a = pa, więc samo "a" koduje się jako "pa"
   assert.strictEqual(paw.koduj('a'), 'pa');
