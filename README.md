@@ -50,12 +50,24 @@ node cli.js koduj --szv3 tekst.txt
 node cli.js dekoduj zapis.txt
 node cli.js dekoduj-wsadowo zapis.txt
 node cli.js korpus --szv3 test/cipher-korpus.json
+node cli.js statystyki --json test/szv3-korpus.json
 ```
 
 Polecenie `korpus` przyjmuje JSON w formacie `walidujKorpus` i zwraca
 pełny raport JSON. Domyślnie sprawdza kodowanie sylabiczne; `--szv3`
 wybiera SZv3. Kod wyjścia 0 oznacza sukces, 1 błąd danych lub niezgodną
 próbkę, a 2 niepoprawne argumenty. Pomoc: `node cli.js --help`.
+
+Polecenie `statystyki` przyjmuje tablicę par albo obiekt z tablicą `probki`
+lub `pary`. Każda próbka musi mieć tekstowe pola `pl` i `szv3` albo `sz`;
+opcjonalne tekstowe `typ` jest zliczane w rozkładzie typów. Raport podaje
+liczbę próbek, sumę, średnią, minimum i maksimum długości PL i SZ oraz stosunek
+łącznej długości SZ do PL i procentową oszczędność (ujemną przy wzroście).
+Długości liczone są w jednostkach kodowych UTF-16, jak w raporcie wsadowym.
+Dla pustego korpusu średnie i ekstrema nie istnieją, a przy zerowej łącznej
+długości PL nie istnieją również wskaźniki kompresji (w JSON: `null`).
+Domyślnie wynik jest tekstowy; `--json` daje pełną precyzję liczb. Błąd
+danych zwraca kod 1, błędny argument kod 2.
 
 Polecenie `dekoduj-wsadowo` zwraca raport JSON z wynikiem lub błędem dla
 każdej fizycznej linii. Pusta linia, również końcowa, jest błędem; pozostałe
