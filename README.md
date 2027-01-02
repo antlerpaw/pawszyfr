@@ -39,6 +39,23 @@ paw.dekoduj('po-gu-be-ku-pu-lo');   // pawszyfr -> tekst
 
 Testy: `node --test`
 
+### Terminal
+
+CLI czyta UTF-8 z pliku lub standardowego wejścia i zapisuje wynik na
+standardowe wyjście. Przykłady:
+
+```sh
+printf 'pex i senis' | node cli.js koduj
+node cli.js koduj --szv3 tekst.txt
+node cli.js dekoduj zapis.txt
+node cli.js korpus --szv3 test/cipher-korpus.json
+```
+
+Polecenie `korpus` przyjmuje JSON w formacie `walidujKorpus` i zwraca
+pełny raport JSON. Domyślnie sprawdza kodowanie sylabiczne; `--szv3`
+wybiera SZv3. Kod wyjścia 0 oznacza sukces, 1 błąd danych lub niezgodną
+próbkę, a 2 niepoprawne argumenty. Pomoc: `node cli.js --help`.
+
 ## Słownik
 
 | znak | sylaba |

@@ -37,6 +37,21 @@ Example: `pawszyfr działa` -> `ke-pa-gi-ko-gu-go-bo-ki / ba-gu-te-pa-da-pa`
 
 ## Usage
 
+The terminal interface reads UTF-8 from a file or standard input and writes
+to standard output. Run `node cli.js --help` for options. For example:
+
+```sh
+printf 'pex i senis' | node cli.js koduj
+node cli.js koduj --szv3 text.txt
+node cli.js dekoduj encoded.txt
+node cli.js korpus --szv3 test/cipher-korpus.json
+```
+
+`korpus` reads the same JSON format as `walidujKorpus` and returns its full
+JSON report. Syllabic encoding is the default; `--szv3` selects SZv3.
+Exit status 0 means success, 1 indicates invalid data or a corpus mismatch,
+and 2 indicates invalid arguments.
+
 In the browser: the encoder on this repo's Pages site (`index.html`).
 
 In Node:
