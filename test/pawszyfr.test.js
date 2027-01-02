@@ -27,7 +27,7 @@ test('raport wsadowy zachowuje puste linie i normalizuje CRLF bez zmiany treści
   assert.deepStrictEqual(raport.linie.map(w => w.tekst), ['a', '', 'b']);
   assert.strictEqual(raport.linie[1].tokeny, 0);
   assert.strictEqual(raport.linie[1].oszczednosc, 0);
-  assert.strictEqual(paw.wersja, '1.17.0');
+  assert.strictEqual(paw.wersja, '1.18.0');
 });
 
 test('dekodowanie wsadowe raportuje wszystkie linie i zachowuje diagnostykę', () => {
@@ -480,6 +480,28 @@ test('walidator korpusu raportuje zgodność, straty i wadliwą próbkę', () =>
   assert.strictEqual(wadliwy.linie[1].ostrzezenia[1].typ, 'strata-kodowania');
   assert.match(wadliwy.linie[2].bledy[0], /wymagane pola/);
   assert.throws(() => paw.walidujKorpus({}), /tablicą próbek/);
+});
+
+test('walidacja grupuje wszystkie ostrzeżenia i zachowuje numery próbek', () => {
+  const raport = paw.walidujKorpus([
+    { id: 'pierwsza', pl: 'b', sz: 'pa' },
+    { pl: 'c', sz: 'pa' },
+    { pl: 1, sz: 'pa' },
+    { pl: 'a', sz: 'pa' }
+  ], { koduj: paw.koduj, dekoduj: paw.dekoduj });
+  assert.deepStrictEqual(raport.ostrzezeniaWedlugTypu.map(g => [g.typ, g.liczba]), [
+    ['strata-dekodowania', 2], ['strata-kodowania', 2]
+  ]);
+  assert.deepStrictEqual(raport.ostrzezeniaWedlugTypu[0].przyklady.map(p => p.proba), [1, 2]);
+  assert.deepStrictEqual(raport.ostrzezeniaWedlugTypu[0].przyklady[0], {
+    proba: 1, id: 'pierwsza', pl: 'b', sz: 'pa', oczekiwane: 'b', otrzymane: 'a'
+  });
+  assert.deepStrictEqual(paw.walidujKorpus([]).ostrzezeniaWedlugTypu, []);
+  const blad = paw.walidujKorpus([{ pl: 'a', sz: 'pa' }], {
+    koduj: () => { throw new Error('test'); }, dekoduj: paw.dekoduj
+  });
+  assert.deepStrictEqual(blad.ostrzezeniaWedlugTypu, []);
+  assert.match(blad.linie[0].bledy[0], /test/);
 });
 
 test('SZv3 #1037: K= to wartość tematu, samodzielna kropka to zrobione', () => {
@@ -1052,4 +1074,31 @@ test('separator klauzul na granicy linii #2287 nie ginie w paste-back', () => {
   assert.match(zwrot, /;\nbackup/);
   assert.strictEqual(paw.dekoduj(zwrot), pl);
   assert.ok(zwrot.length <= w.body.length + 1);
+});
+
+test('formularz walidacji pokazuje grupy, błędy i obsługuje wybór formatu', () => {
+  const fs = require('node:fs');
+  const vm = require('node:vm');
+  const html = fs.readFileSync(require('node:path').join(__dirname, '../index.html'), 'utf8');
+  const fragment = html.match(/  document\.getElementById\('waliduj-korpus'\)\.addEventListener\('click', function \(\) \{[\s\S]*?\n  \}\);/);
+  assert.ok(fragment);
+  let klik;
+  const pola = {
+    'waliduj-korpus': { addEventListener: (_, fn) => { klik = fn; } },
+    'korpus-json': { value: JSON.stringify([{ pl: 'b', sz: 'pa' }, { pl: 1, sz: 'pa' }]) },
+    'korpus-format': { checked: false },
+    'korpus-wynik': { textContent: '' }
+  };
+  vm.runInNewContext(fragment[0], { document: { getElementById: id => pola[id] }, Pawszyfr: paw });
+  klik();
+  assert.match(pola['korpus-wynik'].textContent, /strata-dekodowania: 1/);
+  assert.match(pola['korpus-wynik'].textContent, /strata-kodowania: 1/);
+  assert.match(pola['korpus-wynik'].textContent, /Próbka 2: wymagane pola/);
+  pola['korpus-json'].value = '[';
+  klik();
+  assert.match(pola['korpus-wynik'].textContent, /Nie można odczytać/);
+  pola['korpus-json'].value = JSON.stringify([{ pl: 'a.', sz: paw.kodujSZv3('a.') }]);
+  pola['korpus-format'].checked = true;
+  klik();
+  assert.match(pola['korpus-wynik'].textContent, /zgodne: 1/);
 });

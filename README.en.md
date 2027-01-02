@@ -12,6 +12,15 @@ passwords or private data with it. antlerpaw documentation, catalogs,
 commits and governance stay public and readable - pawszyfr is for lore,
 mode-of-the-day cards and internal DAO notes.
 
+The browser's corpus validation panel accepts a JSON array of `{pl, sz}`
+pairs or an object with a `pary` array, with optional `id` values. Choose
+SZv3 or syllabic encoding to validate both directions. The API
+`paw.walidujKorpus(corpus, options)` returns per-sample results and
+`ostrzezeniaWedlugTypu`: groups with `typ`, `liczba`, and `przyklady`.
+Each example includes the 1-based sample number, input pair, expected and
+actual values, and optional ID. Sample errors remain in `linie[].bledy`.
+Custom `koduj` and `dekoduj` functions can be supplied in the options.
+
 ## Language rules
 
 - Every character has its own paw syllable from the dictionary (e.g. `a` = `pa`).

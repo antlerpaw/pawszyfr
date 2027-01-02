@@ -198,6 +198,18 @@ summary{cursor:pointer;font-weight:800}
     </details>
 
     <details>
+      <summary>Walidacja korpusu</summary>
+      <p>Wklej JSON: tablicę par z polami <code>pl</code> i <code>sz</code> albo obiekt z polem <code>pary</code>. Opcjonalne <code>id</code> pomaga rozpoznać próbkę.</p>
+      <label for="korpus-json">Korpus JSON</label>
+      <textarea id="korpus-json" spellcheck="false" placeholder='[{"pl":"a","sz":"pa"}]'></textarea>
+      <div class="actions">
+        <label class="chip" for="korpus-format"><input type="checkbox" id="korpus-format" checked> Kodowanie SZv3 (odznacz dla sylabicznego)</label>
+        <button class="btn" id="waliduj-korpus" type="button">Waliduj korpus</button>
+      </div>
+      <pre id="korpus-wynik" class="status" role="status" aria-live="polite" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>
+    </details>
+
+    <details>
       <summary>Słownik łapy</summary>
       <div class="dict" id="dict"></div>
       <p class="status">Spacja to <b>/</b>, nowa linia to <b>//</b>, wielka litera zaczyna się od <b>mrr</b>.</p>
@@ -359,6 +371,32 @@ summary{cursor:pointer;font-weight:800}
     counts(); growAll();
     syncing = false;
   }
+
+  document.getElementById('waliduj-korpus').addEventListener('click', function () {
+    var wynik = document.getElementById('korpus-wynik');
+    try {
+      var korpus = JSON.parse(document.getElementById('korpus-json').value);
+      var raport = Pawszyfr.walidujKorpus(korpus, {
+        koduj: document.getElementById('korpus-format').checked ? Pawszyfr.kodujSZv3 : Pawszyfr.koduj
+      });
+      var suma = raport.podsumowanie;
+      var wiersze = ['Próbki: ' + suma.razem + ', zgodne: ' + suma.ok + ', niezgodne lub błędne: ' + suma.bledy + '.'];
+      if (!raport.ostrzezeniaWedlugTypu.length) wiersze.push('Brak ostrzeżeń.');
+      raport.ostrzezeniaWedlugTypu.forEach(function (grupa) {
+        wiersze.push('\n' + grupa.typ + ': ' + grupa.liczba);
+        grupa.przyklady.forEach(function (p) {
+          wiersze.push('  Próbka ' + p.proba + (p.id == null ? '' : ' (id: ' + String(p.id) + ')') +
+            '\n    Oczekiwane: ' + JSON.stringify(p.oczekiwane) + '\n    Otrzymane: ' + JSON.stringify(p.otrzymane));
+        });
+      });
+      raport.linie.forEach(function (w) {
+        if (w.bledy.length) wiersze.push('\nPróbka ' + w.proba + ': ' + w.bledy.join('; '));
+      });
+      wynik.textContent = wiersze.join('\n');
+    } catch (e) {
+      wynik.textContent = 'Nie można odczytać lub zwalidować korpusu: ' + e.message;
+    }
+  });
 
   tekst.addEventListener('input', fromTekst);
   szyfr.addEventListener('input', fromSzyfr);

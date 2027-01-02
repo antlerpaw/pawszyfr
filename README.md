@@ -156,6 +156,14 @@ podsumowanie zgodności round-trip i ostrzeżenia `strata-dekodowania` /
 przekazać `opcje.koduj` i `opcje.dekoduj`, jeśli korpus używa innego
 wariantu języka. Przykład: `paw.walidujKorpus(require('./test/cipher-korpus.json'))`.
 
+Raport `walidujKorpus` zawiera także `ostrzezeniaWedlugTypu`: tablicę grup
+`{typ, liczba, przyklady}`. Każdy przykład podaje numer próbki (`proba`, od 1),
+opcjonalne `id`, wejściowe `pl` i `sz` oraz wartości `oczekiwane` i `otrzymane`.
+Wszystkie ostrzeżenia są uwzględnione; błędy formatu i wyjątki pozostają w
+`linie[].bledy`. Pusty korpus daje pustą listę grup. W przeglądarce sekcja
+„Walidacja korpusu” przyjmuje ten sam JSON i pozwala wybrać kodowanie SZv3
+lub sylabiczne; wynik zawiera grupy ostrzeżeń i błędy próbek.
+
 Od 1.3.0 dekoder rozumie też semantyczne SZv3 z #gadka: nagłówki
 `<who><act><topic>`, wszystkie tematy ze spec, argumenty `+topic`,
 `-topic`, `#id`, `n/n`, `K=v`, klauzule po `;` i jawne fragmenty

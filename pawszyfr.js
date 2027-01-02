@@ -2298,7 +2298,21 @@
       s.stratyKodowania += w.zgodnoscSZ === false ? 1 : 0;
       return s;
     }, { razem: 0, ok: 0, bledy: 0, stratyDekodowania: 0, stratyKodowania: 0 });
-    return { linie: linie, podsumowanie: podsumowanie };
+    var grupy = Object.create(null);
+    linie.forEach(function (wiersz) {
+      wiersz.ostrzezenia.forEach(function (ostrzezenie) {
+        var grupa = grupy[ostrzezenie.typ];
+        if (!grupa) grupa = grupy[ostrzezenie.typ] = {
+          typ: ostrzezenie.typ, liczba: 0, przyklady: []
+        };
+        grupa.liczba++;
+        grupa.przyklady.push({ proba: wiersz.proba, id: wiersz.id,
+          pl: wiersz.pl, sz: wiersz.sz, oczekiwane: ostrzezenie.oczekiwane,
+          otrzymane: ostrzezenie.otrzymane });
+      });
+    });
+    return { linie: linie, podsumowanie: podsumowanie,
+      ostrzezeniaWedlugTypu: Object.keys(grupy).map(function (typ) { return grupy[typ]; }) };
   }
 
   return {
@@ -2317,6 +2331,6 @@
     tematySZv3: { przedstawianie: 'KP', erotyka: 'KE' },
     slownikSZv3: { kto: KTO_SZYFRU, akty: AKTY_SZYFRU, tematy: TEMATY_SZYFRU },
     dekodujSemantycznie: dekodujSemantycznie,
-    wersja: '1.17.0'
+    wersja: '1.18.0'
   };
 });
