@@ -27,6 +27,18 @@ test('CLI waliduje korpus z pliku i raportuje niezgodności', () => {
   assert.equal(JSON.parse(mismatch.stdout).podsumowanie.bledy, 1);
 });
 
+test('CLI dekoduje wsadowo wszystkie linie i raportuje błędy', () => {
+  const input = 'pa\r\nxyzzy\r\np:KE ke0\r\n';
+  const result = run(['dekoduj-wsadowo'], input);
+  assert.equal(result.status, 1, result.stderr);
+  assert.deepEqual(JSON.parse(result.stdout), paw.dekodujWsadowo(input));
+  const success = run(['dekoduj-wsadowo'], 'pa\np:KE ke0');
+  assert.equal(success.status, 0, success.stderr);
+  assert.equal(JSON.parse(success.stdout).podsumowanie.ok, 2);
+  assert.equal(run(['dekoduj-wsadowo', '--szv3'], '').status, 2);
+  assert.equal(run(['dekoduj-wsadowo', 'brak-pliku'], '').status, 1);
+});
+
 test('CLI zgłasza błędy danych i argumentów', () => {
   assert.equal(run(['--help']).status, 0);
   assert.equal(run(['korpus'], '{').status, 1);

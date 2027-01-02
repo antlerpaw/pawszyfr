@@ -44,8 +44,14 @@ to standard output. Run `node cli.js --help` for options. For example:
 printf 'pex i senis' | node cli.js koduj
 node cli.js koduj --szv3 text.txt
 node cli.js dekoduj encoded.txt
+node cli.js dekoduj-wsadowo encoded.txt
 node cli.js korpus --szv3 test/cipher-korpus.json
 ```
+
+`dekoduj-wsadowo` returns a JSON report for every physical line, continuing
+after errors. Empty lines, including a trailing empty line, count as errors.
+Its exit status is 0 if every line succeeds, 1 for input or line errors, and
+2 for invalid arguments.
 
 `korpus` reads the same JSON format as `walidujKorpus` and returns its full
 JSON report. Syllabic encoding is the default; `--szv3` selects SZv3.

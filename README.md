@@ -48,6 +48,7 @@ standardowe wyjście. Przykłady:
 printf 'pex i senis' | node cli.js koduj
 node cli.js koduj --szv3 tekst.txt
 node cli.js dekoduj zapis.txt
+node cli.js dekoduj-wsadowo zapis.txt
 node cli.js korpus --szv3 test/cipher-korpus.json
 ```
 
@@ -55,6 +56,11 @@ Polecenie `korpus` przyjmuje JSON w formacie `walidujKorpus` i zwraca
 pełny raport JSON. Domyślnie sprawdza kodowanie sylabiczne; `--szv3`
 wybiera SZv3. Kod wyjścia 0 oznacza sukces, 1 błąd danych lub niezgodną
 próbkę, a 2 niepoprawne argumenty. Pomoc: `node cli.js --help`.
+
+Polecenie `dekoduj-wsadowo` zwraca raport JSON z wynikiem lub błędem dla
+każdej fizycznej linii. Pusta linia, również końcowa, jest błędem; pozostałe
+linie są nadal przetwarzane. Kod wyjścia to 0, gdy wszystkie linie są poprawne,
+1 przy błędzie danych lub linii, a 2 przy niepoprawnych argumentach.
 
 ## Słownik
 
